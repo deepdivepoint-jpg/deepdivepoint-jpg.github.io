@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Hyperliquid Builder Codes &amp; Perp App Fee Audit (Dec 2026) · DeepDive Point</title>
+<meta name="description" content="30-day fill-level audit across 3.51M Hyperliquid fills: compare effective builder fee bps on Phantom, Rabby, Axiom, Pump.fun, Nansen, PvP.trade and Dexari.">
+<link rel="canonical" href="https://deepdivepoint-jpg.github.io/hyperliquid-builder-fees/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://deepdivepoint-jpg.github.io/hyperliquid-builder-fees/">
+<meta property="og:title" content="Hyperliquid Builder Codes &amp; Perp App Fee Audit (3.51M Fills)">
+<meta property="og:description" content="Compare published vs actual effective builder fee bps across 11 Hyperliquid perp frontends and calculate your annual builder-fee drag offline.">
+<meta name="twitter:card" content="summary">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f3f6fa;color:#12233b;font:1rem/1.6 system-ui,-apple-system,sans-serif}
+main,header,footer{width:min(1080px,92%);margin:auto}a{color:#144fbb;text-underline-offset:4px}
+header,.brand,nav,.line,.foot,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header,.line,footer{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid #dce3ef}.brand{font-weight:800;letter-spacing:-.03em;gap:10px;font-size:1.14rem;color:#12233b;text-decoration:none}
+nav a{font-size:.93rem;text-decoration:none;color:#374a63;font-weight:560}nav a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,4.9vw,3.45rem);line-height:1.08;letter-spacing:-.05em;margin:10px 0 14px}
+h2{font-size:1.4rem;letter-spacing:-.03em;margin:24px 0 10px}p{color:#394f68;max-width:76ch}
+.intro{padding:38px 0 22px}.intro p{font-size:1.08rem;color:#4a5d76}.tag{font-weight:750;letter-spacing:.1em;color:#1960bb;font-size:.8rem;text-transform:uppercase}
+.box{background:#fff;border:1px solid #dae3ee;padding:clamp(18px,3vw,32px);border-radius:20px;margin-bottom:20px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.dark{background:#102943;color:#fff;border-radius:16px;padding:20px}.dark p,.dark small{color:#c8ddf0}.dark strong{color:#86efd5;font-size:1.85rem;display:block;margin:4px 0}
+input,select{display:block;width:100%;border:1px solid #c7d2e2;color:#143057;background:#f9fbfe;padding:10px 12px;margin:6px 0 12px;border-radius:10px;font:inherit;font-variant-numeric:tabular-nums}
+label{font-weight:620;font-size:.92rem;display:block}.cta{background:#215ed7;color:#fff;text-decoration:none;padding:.58rem .95rem;border-radius:10px;font-weight:650;display:inline-block}
+.cta:hover{background:#10419c}.table-wrap{overflow-x:auto;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid #dce3ef;vertical-align:top}th{background:#f7f9fc;color:#1a5095;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border-top:1px solid #e1e8f2}summary{font-weight:650;cursor:pointer}details p{margin:8px 0}
+.reads ul{padding-left:20px}.reads li{margin:8px 0}.reads a{font-weight:620}
+footer{border-top:1px solid #d2deea;padding:24px 0 44px;color:#4a5d76;font-size:.92rem}
+@media(max-width:800px){.calc{grid-template-columns:1fr}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Hyperliquid Builder Codes & Perp App Fee Audit: 30-Day Effective bps Compared","datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Organization","name":"DeepDive Point"},"mainEntityOfPage":"https://deepdivepoint-jpg.github.io/hyperliquid-builder-fees/","description":"30-day fill-by-fill audit of 3.51M trades across 11 Hyperliquid perp apps comparing effective builder fee bps, zero-fee fill shares, and mid-month fee changes."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the maximum Hyperliquid builder fee on perpetuals vs spot?","acceptedAnswer":{"@type":"Answer","text":"Hyperliquid caps builder fees at 0.10% (10 bps, encoded as f=100 in tenths of a basis point) on perpetual futures and 1.00% (100 bps, f=1000) on spot trades. A trader must explicitly sign ApproveBuilderFee from their main wallet, and can revoke approval at any time."}},{"@type":"Question","name":"How much do major wallet and trading terminals charge in Hyperliquid builder fees?","acceptedAnswer":{"@type":"Answer","text":"In our 30-day BTC/ETH/SOL fill audit (19 Nov – 18 Dec 2026), effective weighted builder fees averaged 4.68 bps on Phantom Perps ($1.03M collected on $2.21B volume), 3.98 bps on Rabby Perps ($410.4K on $1.03B), 3.24 bps on Axiom Perps (rising from 2.40 bps before Dec 8 to 5.08 bps after Dec 8), and 9.12 bps on Dexari."}},{"@type":"Question","name":"Why does Pump.fun Perps show nearly zero on-chain builder fees despite $1.63B volume?","acceptedAnswer":{"@type":"Answer","text":"99.999% of Pump.fun Perps fills carried a 0 USDC on-chain builder_fee tag ($8.46 across 435,239 BTC/ETH/SOL fills), indicating monetization occurs at the deposit/bridge or swap layer rather than through Hyperliquid's per-fill builder parameter."}}]}]}</script></head><body>
+<header><a class="brand" href="/"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#143861"/><path d="M7 11L20 19 33 11M7 19L20 27 33 19" fill="none" stroke="#80ecd7" stroke-width="3.4" stroke-linejoin="round"/><circle cx="20" cy="33" r="2" fill="white"/></svg>DeepDive Point</a>
+<nav><a href="/">Solana RPC Hub</a><a href="/solana-bundle-check/">Token Forensics</a><a href="/solana-rpc-pricing/">RPC Benchmarks</a><a href="/compare-crypto-data/">Trade API Audit</a></nav></header>
+
+<main>
+<div class="intro"><div class="tag">On-chain fill reconciliation · 19 Nov – 18 Dec 2026 UTC</div>
+<h1>Hyperliquid builder codes &amp; perp app fee audit</h1>
+<p>Third-party wallets and trading terminals add up to 10 bps per perp fill via Hyperliquid's <code>ApproveBuilderFee</code> parameter—on top of exchange base fees. We reconciled 3,517,112 public builder fill rows across 11 apps on BTC, ETH and SOL perpetuals to measure what traders actually paid.</p></div>
+
+<section class="box calc" id="drag-calc">
+<div>
+<div class="tag">Offline fee-drag calculator</div>
+<h2 style="margin:6px 0 10px">How much does a builder code add to your fills?</h2>
+<label>Monthly perp notional volume (USD, open + close combined)<input id="hlVol" type="number" min="0" max="10000000000" step="10000" value="500000"></label>
+<label>Observed app effective builder rate<select id="hlRate">
+<option value="0">Direct Hyperliquid UI (0.00 bps builder fee)</option>
+<option value="1.5">1.50 bps reference (low-fee terminal tier)</option>
+<option value="3.24">Axiom Perps 30-day avg (3.24 bps)</option>
+<option value="3.98">Rabby Perps 30-day avg (3.98 bps)</option>
+<option value="4.68" selected>Phantom Perps 30-day avg (4.68 bps)</option>
+<option value="5.08">Axiom Perps post-Dec 8 rate (5.08 bps)</option>
+<option value="9.12">Dexari 30-day avg (9.12 bps)</option>
+<option value="10">Protocol Perp Cap (10.00 bps max)</option>
+</select></label>
+<small>Excludes Hyperliquid base maker/taker fees (e.g., 4.5 bps Tier-0 taker). Read-only estimator; this page executes no orders.</small>
+</div>
+<div class="dark" aria-live="polite">
+<div class="tag" style="color:#86efd5">Estimated builder-fee surcharge</div>
+<strong id="hlMonthly">$234.00 / month</strong>
+<p id="hlAnnual">$2,808.00 / year added on top of venue fees</p>
+<small id="hlNote" style="margin-top:10px">At $500,000 monthly notional, a 4.68 bps builder fee equals 52% of a Tier-0 4.5 bps venue taker fee on every fill.</small>
+</div>
+</section>
+
+<article class="box">
+<h2>1. 30-day effective builder fee benchmark (BTC · ETH · SOL perps)</h2>
+<p>Each builder address comes from DefiLlama's public dimension-adapter mapping and Hyperliquid's <code>builder_fills</code> archive (19 Nov – 18 Dec 2026 UTC). Totals reflect BTC, ETH, and SOL perpetual fills only and exclude off-chain bridge or swap fees:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>App / Frontend</th><th>Days</th><th>Core fills</th><th>Core volume</th><th>Builder fees (USDC)</th><th>Effective rate</th><th>Zero-fee vol %</th><th>Median daily users</th><th>Audit observation</th></tr></thead>
+<tbody>
+<tr><td><b>Phantom Perps</b></td><td>30/30</td><td>975,833</td><td>$2,210.06M</td><td>$1,033,334.83</td><td><b>4.68 bps</b></td><td>6.49%</td><td>2954.5</td><td>5.00 bps pre-Dec 8 → 4.24 bps post-Dec 8</td></tr>
+<tr><td><b>Pump.fun Perps</b></td><td>30/30</td><td>435,239</td><td>$1,632.31M</td><td>$8.46</td><td><b>0.00 bps</b></td><td>100.00%</td><td>1638.5</td><td>On-chain builder tag 0 bps on 99.999% of fills</td></tr>
+<tr><td><b>Rabby Perps</b></td><td>30/30</td><td>170,531</td><td>$1,030.46M</td><td>$410,428.45</td><td><b>3.98 bps</b></td><td>0.00%</td><td>420.0</td><td>Consistent non-zero builder tag</td></tr>
+<tr><td><b>Axiom Perps</b></td><td>30/30</td><td>111,414</td><td>$454.53M</td><td>$147,398.17</td><td><b>3.24 bps</b></td><td>0.00%</td><td>226.0</td><td>2.40 bps pre-Dec 8 → 5.08 bps post-Dec 8</td></tr>
+<tr><td><b>Dreamcash</b></td><td>30/30</td><td>8,824</td><td>$19.50M</td><td>$8,519.40</td><td><b>4.37 bps</b></td><td>0.14%</td><td>39.5</td><td>Consistent non-zero builder tag</td></tr>
+<tr><td><b>PvP.trade</b></td><td>30/30</td><td>3,348</td><td>$15.53M</td><td>$5,267.73</td><td><b>3.39 bps</b></td><td>0.00%</td><td>8.0</td><td>Consistent non-zero builder tag</td></tr>
+<tr><td><b>Bullpen</b></td><td>30/30</td><td>3,329</td><td>$11.17M</td><td>$3,655.23</td><td><b>3.27 bps</b></td><td>0.00%</td><td>7.0</td><td>Consistent non-zero builder tag</td></tr>
+<tr><td><b>Nansen Perps</b></td><td>30/30</td><td>5,592</td><td>$7.33M</td><td>$2,760.85</td><td><b>3.77 bps</b></td><td>0.00%</td><td>25.0</td><td>Consistent non-zero builder tag</td></tr>
+<tr><td><b>Fomo Perps</b></td><td>30/30</td><td>3,456</td><td>$2.01M</td><td>$1,183.97</td><td><b>5.88 bps</b></td><td>0.00%</td><td>14.0</td><td>Consistent non-zero builder tag</td></tr>
+<tr><td><b>Dexari</b></td><td>29/30</td><td>652</td><td>$1.90M</td><td>$1,731.34</td><td><b>9.12 bps</b></td><td>0.00%</td><td>2</td><td>Consistent non-zero builder tag</td></tr>
+<tr><td><b>Coinpilot Perps</b></td><td>9/30</td><td>480</td><td>$0.03M</td><td>$16.55</td><td><b>5.00 bps</b></td><td>0.00%</td><td>9</td><td>Consistent non-zero builder tag</td></tr>
+</tbody></table></div>
+<small>Methodology: Weighted bps = <code>10,000 × sum(builder_fee) / sum(px × sz)</code> across BTC, ETH, and SOL perp rows. Days with upstream HTTP 403 archive gaps (such as Coinpilot 21 missing days, Dexari 1 day, Ranger 30 days) are left un-imputed rather than treated as zero.</small>
+
+<h2>2. Three takeaways for traders and quant teams</h2>
+<p><b>Mid-month rate shifts happen silently:</b> Axiom Perps averaged <b>2.40 bps</b> from Nov 19 to Dec 7 ($74,858 on $311.6M) before rising to <b>5.08 bps</b> from Dec 8 to Dec 18 ($72,540 on $142.9M)—allowed automatically whenever a user previously signed a 5–10 bps maximum <code>ApproveBuilderFee</code> ceiling.</p>
+<p style="margin-top:10px"><b>Small user cohorts generate meaningful B2B revenue:</b> PvP.trade ($5,268 across median 8 daily accounts) and Bullpen ($3,655 across median 7 daily accounts) demonstrate how concentrated perp order flow monetizes per fill, while Phantom Perps collected $1.03M across a median 2,955 daily accounts.</p>
+<p style="margin-top:10px"><b>Auditing cross-exchange historical fills?</b> Benchmark normalized historical trade feeds before committing annual data budgets:</p>
+<div class="foot" style="margin-top:14px">
+<a class="cta" rel="sponsored noreferrer" href="https://www.coinapi.io/?ref=b2df449e-188e-434f-9f4f-9c749f20cf4b">Compare Historical Perp &amp; Spot Data on CoinAPI</a>
+<a class="cta" href="/" style="background:#edf3ff;color:#15469e">Compare Solana RPC &amp; gRPC Streaming Costs</a>
+</div>
+<small style="margin-top:6px">Ad · The CoinAPI button includes our referral code and may earn DeepDive Point a commission on paid plans (direct: <a href="https://www.coinapi.io/" rel="noreferrer">coinapi.io</a>).</small>
+
+<h2>3. Frequently asked Hyperliquid builder fee questions</h2>
+<details open><summary>What is the maximum Hyperliquid builder fee on perpetuals vs spot?</summary><p>Hyperliquid caps builder fees at 0.10% (10 bps, encoded as <code>f=100</code> in tenths of a basis point) on perpetual futures and 1.00% (100 bps, <code>f=1000</code>) on spot trades. A trader must explicitly sign <code>ApproveBuilderFee</code> from their main wallet, and can revoke approval at any time.</p></details>
+<details><summary>How much do major wallet and trading terminals charge in Hyperliquid builder fees?</summary><p>In our 30-day BTC/ETH/SOL fill audit (19 Nov – 18 Dec 2026), effective weighted builder fees averaged 4.68 bps on Phantom Perps ($1.03M collected on $2.21B volume), 3.98 bps on Rabby Perps ($410.4K on $1.03B), 3.24 bps on Axiom Perps (rising from 2.40 bps before Dec 8 to 5.08 bps after Dec 8), and 9.12 bps on Dexari.</p></details>
+<details><summary>Why does Pump.fun Perps show nearly zero on-chain builder fees despite $1.63B volume?</summary><p>99.999% of Pump.fun Perps fills carried a 0 USDC on-chain <code>builder_fee</code> tag ($8.46 across 435,239 BTC/ETH/SOL fills), indicating monetization occurs at the deposit/bridge or swap layer rather than through Hyperliquid's per-fill builder parameter.</p></details>
+</article>
+
+<section class="box reads"><div class="tag">Related forensic tools &amp; benchmarks</div><ul>
+<li><a href="/solana-bundle-check/">Solana Token Bundle &amp; Upstream Funding Forensic Scanner</a></li>
+<li><a href="/">Interactive 5-Provider Solana RPC &amp; Yellowstone gRPC Cost Calculator</a></li>
+<li><a href="/solana-rpc-pricing/">Solana RPC &amp; Yellowstone gRPC Pricing Compared (Dec 2026)</a></li>
+<li><a href="/compare-crypto-data/">How to compare historical crypto trade APIs on trade-ID coverage</a></li>
+</ul></section>
+</main>
+<footer><span><b>DeepDive Point</b> · Read-only on-chain audit · Not financial advice</span><a href="/">Back to main hub</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function calcDrag(){
+ const vol=Math.max(0,Number($('hlVol').value)||0);
+ const bps=Math.max(0,Number($('hlRate').value)||0);
+ const mo=vol*(bps/10000);
+ const yr=mo*12;
+ $('hlMonthly').textContent='$'+mo.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' / month';
+ $('hlAnnual').textContent='$'+yr.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' / year added on top of venue fees';
+ $('hlNote').textContent=bps===0?'Direct exchange execution adds $0 in third-party builder fees.':'At $'+vol.toLocaleString('en-US')+' monthly notional, '+bps.toFixed(2)+' bps costs $'+(10000*(bps/10000)).toFixed(2)+' per $10,000 fill. Check your active ApproveBuilderFee cap before trading high frequency.';
+}
+$('hlVol').oninput=$('hlRate').onchange=calcDrag;
+calcDrag();
+</script></body></html>
