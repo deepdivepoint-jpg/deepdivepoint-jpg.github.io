@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://deepdivepoint-jpg.github.io/solana-rpc-pricing/">
 <meta name="twitter:card" content="summary">
 <meta property="og:title" content="Solana RPC &amp; Yellowstone gRPC Pricing Compared (Dec 2026)">
-<meta property="og:description" content="Why $49 Solana RPC plans turn into $370 to $1,574 bills: credit weights, gRPC add-ons and split-stack savings compared.">
+<meta property="og:description" content="Why $49 Solana RPC plans turn into $353 to $1,499 bills: credit weights, gRPC add-ons and split-stack savings compared.">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f3f6fa;color:#12233b;font:1rem/1.6 system-ui,-apple-system,sans-serif}
 main,header,footer{width:min(920px,92%);margin:auto}a{color:#144fbb;text-underline-offset:4px}
@@ -33,41 +33,43 @@ code{font:.9rem ui-monospace,SFMono-Regular,Menlo,monospace;background:#eaf0f8;p
 pre code{background:none;padding:0}
 .reads ul{padding-left:20px}.reads li{margin:9px 0}.reads a{font-weight:620}
 footer{border-top:1px solid #d2deea;padding:24px 0 44px;color:#4a5d76;font-size:.92rem}
-</style><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Solana RPC & Yellowstone gRPC Pricing Compared (Dec 2026)","datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Organization","name":"DeepDive Point"},"mainEntityOfPage":"https://deepdivepoint-jpg.github.io/solana-rpc-pricing/","description":"Compare December 2026 Solana RPC and Yellowstone gRPC pricing across SwiftNodes, Solana Tracker, GetBlock, Helius and QuickNode at 10M, 21M and 100M monthly calls."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many API credits does QuickNode charge per Solana RPC call?","acceptedAnswer":{"@type":"Answer","text":"QuickNode bills 30 API credits per standard Solana RPC call and 60 API credits (2x) for heavier methods. An 80M-credit $49/month Build plan covers roughly 2.66M standard Solana calls before overage rates apply."}},{"@type":"Question","name":"Which Helius plan includes mainnet LaserStream (Yellowstone gRPC)?","acceptedAnswer":{"@type":"Answer","text":"Mainnet LaserStream gRPC is included starting on the Helius Business plan ($499/month, 100M credits, 200 RPS). The $49/month Developer plan includes 10M credits for JSON-RPC, WebSockets and Devnet LaserStream."}},{"@type":"Question","name":"When does a flat-rate RPS Solana node beat credit-metered plans?","acceptedAnswer":{"@type":"Answer","text":"Once steady polling or indexing exceeds 15M–25M monthly calls inside a 50–150 RPS ceiling, flat-rate plans with zero credit overages—such as SwiftNodes ($49/mo at 70 RPS, $89/mo at 150 RPS) or GetBlock Limitless ($150/mo at 50 RPS)—prevent surprise overage invoices."}}]}]}</script></head><body>
+</style><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Solana RPC & Yellowstone gRPC Pricing Compared (Dec 2026)","datePublished":"2026-12-22","dateModified":"2026-12-24","author":{"@type":"Organization","name":"DeepDive Point"},"mainEntityOfPage":"https://deepdivepoint-jpg.github.io/solana-rpc-pricing/","description":"Compare December 2026 Solana RPC and Yellowstone gRPC pricing across SwiftNodes, Solana Tracker, GetBlock, Helius and QuickNode at 10M, 21M and 100M monthly calls."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many API credits does QuickNode charge per Solana RPC call?","acceptedAnswer":{"@type":"Answer","text":"QuickNode bills 30 API credits per standard Solana RPC call and 60 API credits for getAsset. An 80M-credit $49/month Build plan covers roughly 2.66M standard Solana calls before overage rates apply."}},{"@type":"Question","name":"Which Helius plan includes mainnet LaserStream (Yellowstone gRPC)?","acceptedAnswer":{"@type":"Answer","text":"Mainnet LaserStream gRPC is included starting on the Helius Business plan ($499/month, 100M credits, 200 RPS). The $49/month Developer plan includes 10M credits for JSON-RPC, WebSockets and Devnet LaserStream."}},{"@type":"Question","name":"When does a flat-rate RPS Solana node beat credit-metered plans?","acceptedAnswer":{"@type":"Answer","text":"Once steady polling or indexing exceeds 15M–25M monthly calls inside a 50–150 RPS ceiling, flat-rate plans with zero credit overages—such as SwiftNodes ($49/mo at 70 RPS, $89/mo at 150 RPS) or GetBlock Limitless ($150/mo at 50 RPS)—prevent surprise overage invoices."}}]}]}</script></head><body>
 <header><a class="brand" href="/"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#143861"/><path d="M7 11L20 19 33 11M7 19L20 27 33 19" fill="none" stroke="#80ecd7" stroke-width="3.4" stroke-linejoin="round"/><circle cx="20" cy="33" r="2" fill="white"/></svg>DeepDive Point</a><nav><a href="/#rpc-compare">Interactive Calculator</a><a href="/solana-rpc-check/">RPC Error Check</a><a href="https://github.com/deepdivepoint-jpg/solana-feed-check" rel="noreferrer">GitHub &amp; MCP ↗</a></nav></header>
 <main>
 <div class="intro"><div class="tag">Benchmark &amp; billing guide · 22 Dec 2026</div><h1>Solana RPC &amp; Yellowstone gRPC pricing compared</h1><p>Five providers advertise entry tiers around €39–$49/month, yet an identical 21M-call trading or indexing workload bills anywhere from $49 to $499+. Here is how method credit multipliers, heavy scan weights and standalone gRPC streams change the real monthly invoice.</p></div>
 
 <section class="box result">
 <h2>Model your exact method mix offline</h2>
-<p>Adjust standard reads, historical <code>getTransaction</code> lookups, heavy <code>getProgramAccounts</code> / DAS calls and peak RPS in our client-side calculator.</p>
+<p>Adjust standard reads, historical <code>getTransaction</code> lookups, one selected method and peak RPS in our client-side calculator.</p>
 <div class="foot"><a class="cta" href="/#rpc-compare">Open Multi-RPC Cost Calculator</a><a href="https://github.com/deepdivepoint-jpg/solana-feed-check" rel="noreferrer" style="color:#94f3e3;font-weight:600">Run via CLI or Claude/Cursor MCP ↗</a></div>
 </section>
 
 <article class="box">
-<h2>1. Method credit weights explain most surprise bills</h2>
+<h2>1. How each method is billed</h2>
+<p>Selected methods are listed in this order — getBlock / getProgramAccounts / getAsset. We checked the weights against <a href="https://www.solanatracker.io/solana-rpc">Solana Tracker</a>, <a href="https://www.helius.dev/pricing">Helius</a> and <a href="https://www.quicknode.com/api-credits/sol">QuickNode</a> on 24 Dec 2026. GetBlock units are approximate. Confirm method availability, caps and top-up settings directly.</p>
 <p>Comparing headline credit pools without dividing by per-method credit weights misstates capacity by up to 30x:</p>
 <div class="table-wrap"><table>
-<thead><tr><th>Provider</th><th>Standard RPC call</th><th>Historical <code>getTransaction</code></th><th><code>getProgramAccounts</code> / DAS / <code>getBlock</code></th><th>Mainnet gRPC entry</th></tr></thead>
+<thead><tr><th>Provider</th><th>Standard RPC call</th><th>Historical <code>getTransaction</code></th><th>getBlock / getProgramAccounts / getAsset</th><th>Mainnet gRPC entry</th></tr></thead>
 <tbody>
 <tr><td><b>SwiftNodes</b></td><td>Un-metered (flat RPS)</td><td>Un-metered (flat RPS)</td><td>Un-metered (flat RPS)</td><td>Not bundled on shared tiers</td></tr>
-<tr><td><b>Solana Tracker</b></td><td>1 credit</td><td>1 credit</td><td>2 credits (<code>getBlock</code>)</td><td>€200/mo standalone (10k-slot replay)</td></tr>
+<tr><td><b>Solana Tracker</b></td><td>1 credit</td><td>1 credit</td><td>2 / 10 / 1 credits</td><td>€200/mo standalone, included on Business and Professional</td></tr>
 <tr><td><b>GetBlock</b></td><td>~50 CU ($0 overage on $150 Limitless)</td><td>~50 CU (uncapped on Limitless)</td><td>~100 CU (uncapped on Limitless)</td><td>$200/mo Shred / gRPC stream</td></tr>
-<tr><td><b>Helius</b></td><td>1 credit</td><td>1 credit</td><td>10 credits (DAS, GPA &amp; wallet history)</td><td>$499/mo Business (LaserStream)</td></tr>
-<tr><td><b>QuickNode</b></td><td>30 API credits</td><td>30 API credits</td><td>60 API credits (2x bucket)</td><td>$499/mo Scale (or +$499 add-on)</td></tr>
+<tr><td><b>Helius</b></td><td>1 credit</td><td>1 credit</td><td>1 / 10 / 10 credits</td><td>$499/mo Business (LaserStream)</td></tr>
+<tr><td><b>QuickNode</b></td><td>30 API credits</td><td>30 API credits</td><td>30 / 30 / 60 credits</td><td>$499/mo Scale (or +$499 add-on)</td></tr>
 </tbody></table></div>
 <small>Rates checked against published provider documentation on 22 Dec 2026. Free tiers carry stricter method-level RPS caps (for example, 1 <code>getBlock</code>/s on Solana Tracker Free and 2 RPS DAS on Helius Free).</small>
 
 <h2>2. Three standardized 30-day workload benchmarks</h2>
-<p>All three scenarios assume a 45 RPS peak ceiling so 50-RPS entry plans remain eligible unless streaming or credit overages push the workload higher:</p>
+<div class="foot"><a class="cta" href="/#light">Edit A · 10M reads</a><a class="cta" href="/#bot">Edit B · 21M + gRPC</a><a class="cta" href="/#heavy">Edit C · 100M + gRPC</a></div>
+<p>The third call bucket uses getBlock in all three examples. All assume a 45 RPS peak ceiling so 50-RPS entry plans remain eligible unless streaming or credit overages push the workload higher:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Provider</th><th>A · 10M standard REST (no stream)</th><th>B · 21M mixed (15M std + 5M tx + 1M heavy) + gRPC</th><th>C · 100M heavy (80M std + 15M tx + 5M heavy) + gRPC</th></tr></thead>
 <tbody>
 <tr><td><b>SwiftNodes</b></td><td>$49 (Starter, 70 RPS)</td><td>REST leg only ($49)</td><td>REST leg only ($49)</td></tr>
 <tr><td><b>Solana Tracker</b></td><td>€39 (~$42, Developer 20M)</td><td>€243.68 (~$263, Dev + €4.68 top-up + €200 gRPC)</td><td>€390.80 (~$422, Growth €129 + €61.80 top-up + €200 gRPC)</td></tr>
 <tr><td><b>GetBlock</b></td><td>$150 (Limitless, 50 RPS)</td><td>$350 ($150 Limitless + $200 Stream)</td><td>$350 ($150 Limitless + $200 Stream)</td></tr>
-<tr><td><b>Helius</b></td><td>$49 (Developer 10M)</td><td>$499 (Business 100M, LaserStream incl.)</td><td>$724 (Business $499 + 45M cr overage)</td></tr>
-<tr><td><b>QuickNode</b></td><td>$185.40 (Build $49 + 220M cr overage)</td><td>$499 (Scale 950M cr, gRPC incl.)</td><td>$1,574 (Business 2B cr + overage)</td></tr>
+<tr><td><b>Helius</b></td><td>$49 (Developer 10M)</td><td>$499 (Business 100M, LaserStream incl.)</td><td>$499 (Business, 100M credits)</td></tr>
+<tr><td><b>QuickNode</b></td><td>$185.40 (Build $49 + 220M cr overage)</td><td>$499 (Scale 950M cr, gRPC incl.)</td><td>$1,499 (Business 2B cr + overage)</td></tr>
 <tr><td><b>Split-Stack Best</b></td><td>—</td><td><b>~$247/mo</b> (Solana Tracker Dev REST + GetBlock $200 Stream)</td><td><b>$249/mo</b> (SwiftNodes $49 REST + GetBlock $200 Stream)</td></tr>
 </tbody></table></div>
 
@@ -84,7 +86,7 @@ footer{border-top:1px solid #d2deea;padding:24px 0 44px;color:#4a5d76;font-size:
 </div>
 <small>Ad · The Solana Tracker, SwiftNodes and GetBlock buttons include our partner referral codes and may earn DeepDive Point a commission on paid subscriptions at no extra cost to you. Direct non-affiliate URLs: <a href="https://www.solanatracker.io/solana-rpc" rel="noreferrer">solanatracker.io/solana-rpc</a> · <a href="https://swiftnodes.io/blog/best-solana-rpc-providers" rel="noreferrer">swiftnodes.io</a> · <a href="https://getblock.io/nodes/sol/" rel="noreferrer">getblock.io/nodes/sol</a>.</small>
 <h2>5. Frequently asked Solana RPC billing questions</h2>
-<details open><summary>How many API credits does QuickNode charge per Solana RPC call?</summary><p>QuickNode bills 30 API credits per standard Solana RPC call and 60 API credits (2x) for heavier methods. An 80M-credit $49/month Build plan covers roughly 2.66M standard Solana calls before overage rates apply.</p></details>
+<details open><summary>How many API credits does QuickNode charge per Solana RPC call?</summary><p>QuickNode bills 30 API credits per standard Solana RPC call and 60 API credits for getAsset. An 80M-credit $49/month Build plan covers roughly 2.66M standard Solana calls before overage rates apply.</p></details>
 <details><summary>Which Helius plan includes mainnet LaserStream (Yellowstone gRPC)?</summary><p>Mainnet LaserStream gRPC is included starting on the Helius Business plan ($499/month, 100M credits, 200 RPS). The $49/month Developer plan includes 10M credits for JSON-RPC, WebSockets and Devnet LaserStream.</p></details>
 <details><summary>When does a flat-rate RPS Solana node beat credit-metered plans?</summary><p>Once steady polling or indexing exceeds 15M–25M monthly calls inside a 50–150 RPS ceiling, flat-rate plans with zero credit overages—such as SwiftNodes ($49/mo at 70 RPS, $89/mo at 150 RPS) or GetBlock Limitless ($150/mo at 50 RPS)—prevent surprise overage invoices.</p></details>
 </article>
