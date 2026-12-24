@@ -13,11 +13,11 @@
 <main class="guide"><div class="intro"><div class="tag">Developer guide · 21 Dec 2026</div><h1>How to compare historical crypto trade APIs</h1><p>Compare two exchange data samples on trade ID coverage, duplicate rows, timestamps and cost per usable response before paying for history.</p></div>
 <section class="box" id="captures">
 <h2>Which trades are missing?</h2>
-<p id="sampleHint"><b>Example · 4 of 5 IDs match.</b> Same number of unique trades, one missing ID. <a href="#matchPanel">See breakdown ↓</a></p>
+<p id="sampleHint"><b>Example · 4 of 5 IDs match.</b> The example uses the placeholders below. Paste your own data in both fields to replace it. <a href="#matchPanel">See breakdown ↓</a></p>
 <p>Use the same venue, pair and UTC hour. Paste one anonymous ID per line, or two columns with the header <code>event_id,received_ms</code>. Use the CLI for quoted CSV or large files. Your IDs stay in this tab.</p>
 <div class="fields">
-<label>Reference IDs<textarea id="reference" rows="5" maxlength="300000" spellcheck="false" autocomplete="off"></textarea></label>
-<label>Candidate IDs<textarea id="candidate" rows="5" maxlength="300000" spellcheck="false" autocomplete="off"></textarea></label>
+<label>Reference IDs<textarea id="reference" placeholder="t1&#10;t2&#10;t3&#10;t4&#10;t5" rows="6" maxlength="300000" spellcheck="false" autocomplete="off"></textarea></label>
+<label>Candidate IDs<textarea id="candidate" placeholder="t2&#10;t1&#10;t2&#10;t3&#10;t4&#10;t6" rows="6" maxlength="300000" spellcheck="false" autocomplete="off"></textarea></label>
 </div>
 <div class="foot"><button type="button" class="cta" id="match">Compare IDs</button><button id="sample">Load example</button><button id="blank">Clear both</button></div>
 <div id="matchPanel" role="status"><strong id="coverage"></strong><p id="counts"></p><p id="advice"></p><a id="retryGap" href="#recheck" hidden>Retry a smaller time window first ↓</a>
@@ -69,7 +69,8 @@ function reset(note){
 function compare(){
  try{
   if(!example&&el('reference').value.trim()&&el('candidate').value.trim())globalThis.ddpCount?.('capture_start');
-  const a=readIds(el('reference').value),b=readIds(el('candidate').value);
+  const field=example?'placeholder':'value';
+  const a=readIds(el('reference')[field]),b=readIds(el('candidate')[field]);
   if(!example)globalThis.ddpCount?.('capture_result');
   const n=[...a.unique].filter(id=>b.unique.has(id)).length;
   const missing=a.unique.size-n,extra=b.unique.size-n;
@@ -85,17 +86,24 @@ function compare(){
   el('priceNext').textContent=example?'Try a cost example →':'Compare costs using my monthly totals →';
  }catch(e){reset(e.message)}
 }
-function clearBoth(){
- el('sampleHint').hidden=true;example=false;el('reference').value=el('candidate').value='';reset('Ready for two captures');
+const inputs=['reference','candidate'];
+const samples=inputs.map(id=>el(id).placeholder);
+function useOwn(){
+ example=false;el('sampleHint').hidden=true;
+ inputs.forEach(id=>el(id).placeholder='One ID per line or normalized CSV');
+ if(!history.state?.own)history.replaceState({own:true},'');
+ reset('Inputs changed. Compare again.');
 }
-for(const id of ['reference','candidate']){
- el(id).addEventListener('beforeinput',()=>{if(example)clearBoth()});
- el(id).oninput=()=>{el('sampleHint').hidden=true;example=false;reset('Inputs changed. Compare again.')};
-}
+for(const id of inputs)el(id).oninput=useOwn;
 el('match').onclick=()=>{compare();el('matchPanel').scrollIntoView({block:'nearest'})};
-el('blank').onclick=()=>{clearBoth();el('reference').focus()};
-el('sample').onclick=()=>{
- el('sampleHint').hidden=false;example=true;el('reference').value='t1\nt2\nt3\nt4\nt5';el('candidate').value='t2\nt1\nt2\nt3\nt4\nt6';compare();
+el('blank').onclick=()=>{
+ inputs.forEach(id=>el(id).value='');useOwn();reset('Ready for two captures');el('reference').focus();
 };
-el('sample').click();
+el('sample').onclick=()=>{
+ inputs.forEach((id,i)=>{el(id).value='';el(id).placeholder=samples[i]});
+ history.replaceState(null,'');el('sampleHint').hidden=false;example=true;compare();
+};
+if(history.state?.own){
+ useOwn();reset('Check both captures before comparing again. We do not save IDs.');
+}else el('sample').click();
 </script></body></html>

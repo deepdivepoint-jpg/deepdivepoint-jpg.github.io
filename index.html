@@ -335,13 +335,39 @@ $('export').onclick=()=>downloadCsv('api-estimate.csv',calc());
 $('exportRpc').onclick=()=>downloadCsv('solana-rpc-comparison.csv',renderRpc());
 renderRpc();calc();replay();unitCost();
 if(typeof location!=='undefined'){
+ const fields=['rpcStd','rpcHist','rpcHeavy','rpcMethod','rpcRps','rpcStream','methodPeak'];
+ const remember=changes=>{
+  try{history.replaceState({...history.state,...changes},'')}catch{/* History writes can be rate-limited. */}
+ };
+ function rememberLoad(){remember({load:fields.map(id=>$(id).value)})}
+ function restore(){
+  const state=history.state;
+  if(state?.own===true){
+   $('costBasis').textContent='Your month · Enter spend and usable responses. Totals are not saved.';
+   if(!$('spend').dataset.own){$('spend').value=$('usable').value='';$('spend').dataset.own='yes'}
+  }
+  if(Array.isArray(state?.load)&&state.load.length===fields.length){
+   fields.forEach((id,i)=>$(id).value=state.load[i]);
+   $('basis').textContent='Restored workload · Check your calls and method peak before comparing.';
+  }else if(state?.daily>0&&state.peak>0){
+   rpcPreset(0,0,state.daily*30,state.peak,'none');
+   $('basis').textContent='From RPC Check · '+num(state.daily)+' blocks/day × 30 days. No streaming.';
+  }
+  renderRpc();calc();replay();unitCost();
+ }
+ const untilReview=Date.parse('2026-12-25T07:00:00Z')-Date.now();
+ if(untilReview>0&&untilReview<2147483647)setTimeout(renderRpc,untilReview+20);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderRpc()});
+ window.addEventListener('pageshow',()=>{restore();setTimeout(restore,0)});
+ window.addEventListener('popstate',()=>setTimeout(restore,0));
  const key=location.hash.slice(1);
  if(key==='compare-own'){
   setCosts(false);
-  history.replaceState(null,'','#compare');
+  history.replaceState({own:true},'','#compare');
   $('compare').scrollIntoView();
  }
- for(const id of ['spend','usable'])$(id).addEventListener('input',()=>{$('costBasis').textContent='Check both inputs against your own monthly totals.'});
+ for(const id of ['ownCost','exampleCost'])$(id).addEventListener('click',()=>{remember({own:id==='ownCost'});$('spend').dataset.own=id==='ownCost'?'yes':''});
+ for(const id of ['spend','usable'])$(id).addEventListener('input',()=>{if(!history.state?.own)remember({own:true});$('spend').dataset.own='yes';$('costBasis').textContent='Check both inputs against your own monthly totals.'});
 
  const backfill=/^blocks=(\d{1,9})&peak=(\d{1,7}(?:\.\d+)?)$/.exec(key);
  if(backfill){
@@ -350,7 +376,7 @@ if(typeof location!=='undefined'){
    rpcPreset(0,0,day*30,rps,'none');
    $('basis').textContent='From RPC Check · '+num(day)+' blocks/day × 30 days. No streaming.';
    $('basis').dataset.restored='yes';
-   history.replaceState(null,'','#rpc-compare');
+   history.replaceState({daily:day,peak:rps},'','#rpc-compare');
    $('rpc-compare').scrollIntoView();
   }
  }
@@ -367,7 +393,8 @@ if(typeof location!=='undefined'){
   });
  }
  for(const id of ['rpcStd','rpcHist','rpcHeavy','rpcRps','rpcStream','rpcMethod','methodPeak']){
-  $(id).addEventListener('input',()=>{$('basis').textContent='Custom workload · Check the selected method peak separately. These are planning estimates.'});
+  $(id).addEventListener('input',()=>{rememberLoad();$('basis').textContent='Custom workload · Check the selected method peak separately. These are planning estimates.'});
  }
+ for(const id of ['presetLight','presetBot','presetHeavy','presetShred'])$(id).addEventListener('click',rememberLoad);
 }
 </script></body></html>

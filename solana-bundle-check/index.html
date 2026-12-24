@@ -45,6 +45,7 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 [hidden]{display:none!important}.grid>*,.two>*{min-width:0}
 .chip,#quoteOut,#scanError,#scanStatus{overflow-wrap:anywhere}
 @media(max-width:540px){.two{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:1rem;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Solana Token Bundle & Funding Cluster Forensic Checker","url":"https://deepdivepoint-jpg.github.io/solana-bundle-check/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Client-side Solana SPL and Token-2022 forensic scanner checking mint/freeze authorities, non-LP top holder concentration, fresh-wallet sybil ratios, shared upstream SOL funders, and same-slot bundles."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does this scanner separate AMM liquidity pools from whale wallets?","acceptedAnswer":{"@type":"Answer","text":"On Solana, user wallets (EOAs) are owned by the System Program with zero account data, whereas AMM liquidity vaults, bonding curves, and token lockers are owned by smart contract programs or hold initialized state. Batching getMultipleAccounts on top holder owners separates LP vaults without relying on brittle static address lists."}},{"@type":"Question","name":"Why track fresh-wallet ratios and shared upstream SOL funders?","acceptedAnswer":{"@type":"Answer","text":"In our 9.35M-trade Solana cohort audit, fresh wallets with no prior 7-day history showed 98.16% 7-day churn compared with 52.88% retention for established wallets. When multiple fresh top holders also received initial SOL from the same parent wallet or showed activity within 0–2 slots, review the underlying transfers. Proximity alone cannot prove a coordinated purchase."}},{"@type":"Question","name":"Does pasting a custom RPC URL send my API key to a backend server?","acceptedAnswer":{"@type":"Answer","text":"No. DeepDive Point runs 100% client-side as static HTML on GitHub Pages. Your optional HTTPS RPC endpoint stays in local browser tab memory and queries the Solana node directly from your browser."}}]}]}</script><script defer src="/usage-v1.js" referrerpolicy="no-referrer"></script></head><body>
 <header><a class="brand" href="/"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#143861"/><path d="M7 11L20 19 33 11M7 19L20 27 33 19" fill="none" stroke="#80ecd7" stroke-width="3.4" stroke-linejoin="round"/><circle cx="20" cy="33" r="2" fill="white"/></svg>DeepDive Point</a>
@@ -531,7 +532,10 @@ async function runLiveScan(){
   globalThis.ddpCount?.('scan_result');
   if(retry)globalThis.ddpCount?.('retry_result');
   $('viewReport').textContent='View live scan results ↓';
-  $('reportBox').scrollIntoView?.({block:'nearest'});
+  if(document.activeElement===$('scanBtn')||document.activeElement===document.body){
+   $('reportBox').focus?.({preventScroll:true});
+   $('reportBox').scrollIntoView?.({block:'start'});
+  }
   $('scanStatus').textContent='Completed · History available for '+rep.withHistory+'/'+target.length+' holders';
  }catch(err){
   if(revision!==scanRevision)return;
