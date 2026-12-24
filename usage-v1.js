@@ -22,6 +22,17 @@
                     'account.getblock.io':'getblock','www.coinapi.io':'coin'};
   const endpoint = 'https://script.google.com/macros/s/AKfycbwQw_AGnMeatdZJEK1ROKWRYV4xPDiawwBBDvDi9nw98osYwW3HrIGPTBW3dUKTNa7vHg/exec';
   const qa = new URLSearchParams(location.search).get('counts')==='qa';
+  // Navigation can cancel keepalive requests. Count these two arrivals at the
+  // destination. Only a fixed route label travels with the link, never an ID.
+  const landing=new URL(location.href);
+  const via=page==='home'&&landing.searchParams.get('via');
+  let arrival='';
+  if(via==='capture'||via==='rpc'){
+    if(via==='capture'&&history.state?.own&&location.hash==='#compare')arrival='capture_cost';
+    if(via==='rpc'&&location.hash==='#rpc-compare'&&history.state?.daily>0)arrival='handoff';
+    landing.searchParams.delete('via');
+    try{history.replaceState(history.state,'',landing.href)}catch{}
+  }
   const key = 'ddp-counts-disabled';
   const blocked = ()=>navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true||
                      (navigator.webdriver&&!qa);
@@ -37,7 +48,7 @@
   box.id='usageChoice';
   box.setAttribute('aria-label','Privacy settings');
   box.style.cssText='max-width:1080px;margin:6px auto;padding:0 4%;font:14px/1.4 system-ui;color:#233f58';
-  box.innerHTML='<details><summary></summary><div style="margin:6px 0;padding:12px;background:#eef5fa;border-radius:10px">We automatically count page loads, broad sources, tool steps and partner clicks. We send only preset categories to our Google Apps Script counter. It stores public UTC daily totals, no IPs, browser details, cookies, IDs, URLs or form values. Hosting providers process network data. No tracking across pages. Opting out saves only a preference in this browser. <a href="https://policies.google.com/privacy" rel="noreferrer">Google privacy</a> <button id="toggleCounts" type="button"></button></div></details>';
+  box.innerHTML='<details><summary></summary><div style="margin:6px 0;padding:12px;background:#eef5fa;border-radius:10px">We automatically count page loads, broad sources, tool steps and partner clicks. We send only preset categories to our Google Apps Script counter. It stores public UTC daily totals, no IPs, browser details, cookies, IDs, URLs or form values. Hosting providers process network data. Two internal links label the source tool without identifying you. Opting out saves only a preference in this browser. <a href="https://policies.google.com/privacy" rel="noreferrer">Google privacy</a> <button id="toggleCounts" type="button"></button></div></details>';
   const details=box.querySelector('details'),summary=box.querySelector('summary');
   const button=box.querySelector('#toggleCounts');
   button.style.cssText='display:block;margin-top:10px;font:600 14px system-ui;padding:8px 10px;min-height:44px;background:white;border:1px solid #54738d;color:#193c59;border-radius:8px;cursor:pointer';
@@ -51,7 +62,7 @@
   function source(){
     let host='';
     try{host=new URL(document.referrer).hostname}catch{}
-    if(host===location.hostname)return 'internal';
+    if(arrival||host===location.hostname)return 'internal';
     if(new URLSearchParams(location.search).get('src')==='github'||host==='github.com')return 'github';
     if(/(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com)$/.test(host))return 'search';
     return host?'other':'unknown';
@@ -83,8 +94,8 @@
       once('page');once('view_'+page);once('from_'+source());
     }
     const requires={
-      capture_result:'capture_start',capture_cost:'capture_result',diagnosed:'diagnose',
-      handoff:'budget',estimate:'edit',plan_details:'estimate',
+      capture_result:'capture_start',diagnosed:'diagnose',
+      estimate:'edit',plan_details:'estimate',
       scan_result:'scan_start',scan_failed:'scan_start',scan_limited:'scan_start',
       scan_retry:'scan_start',retry_result:'scan_retry'
     };
@@ -101,6 +112,7 @@
     display();
     if(document.visibilityState!=='visible')return;
     record('view_'+page);
+    if(arrival)record(arrival);
     if(page==='home'&&document.getElementById('basis')?.dataset.restored==='yes')record('restored');
   }
   function choose(allow){
@@ -137,12 +149,22 @@
     if(!e.isTrusted||!enabled()||(e.type==='auxclick'&&e.button!==1))return;
     const a=e.target.closest('a');
     if(!a)return;
-    if(qa&&a.origin===location.origin&&a.pathname!==location.pathname){
-      const testUrl=new URL(a.href);
-      testUrl.searchParams.set('counts','qa');a.href=testUrl.href;
+    if(a.origin===location.origin&&a.pathname!==location.pathname){
+      const url=new URL(a.href);
+      if(qa)url.searchParams.set('counts','qa');
+      let via='';
+      if(a.id==='compareAll'&&seen.has('budget'))via='rpc';
+      if(a.id==='priceNext'&&a.hash==='#compare-own'&&seen.has('capture_result'))via='capture';
+      if(via&&!seen.has('sent_'+via)){
+        seen.add('sent_'+via);
+        url.searchParams.set('via',via);
+      }
+      if(a.href!==url.href){
+        const original=a.href;
+        a.href=url.href;
+        setTimeout(()=>{if(a.href===url.href)a.href=original},0);
+      }
     }
-    if(a.id==='compareAll')record('handoff');
-    if(a.id==='priceNext'&&a.hash==='#compare-own')record('capture_cost');
     const partner=partners[a.hostname];
     if(a.relList.contains('sponsored')&&partner)record('ad_'+partner);
     if(a.closest('#rpcRows,#legs,#streamHelp'))record('plan_details');
