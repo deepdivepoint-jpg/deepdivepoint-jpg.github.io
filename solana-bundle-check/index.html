@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
 <title>Solana Token Bundle &amp; Funding Cluster Forensic Scanner · DeepDive Point</title>
 <meta name="description" content="Inspect Solana SPL and Token-2022 mints locally: separate LP vaults, detect shared upstream SOL funders, same-slot bundles, fresh-wallet sybil ratios and risky authorities.">
 <link rel="canonical" href="https://deepdivepoint-jpg.github.io/solana-bundle-check/">
@@ -46,7 +46,7 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 .chip,#quoteOut,#scanError,#scanStatus{overflow-wrap:anywhere}
 @media(max-width:540px){.two{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:1rem;overflow-wrap:anywhere}}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Solana Token Bundle & Funding Cluster Forensic Checker","url":"https://deepdivepoint-jpg.github.io/solana-bundle-check/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Client-side Solana SPL and Token-2022 forensic scanner checking mint/freeze authorities, non-LP top holder concentration, fresh-wallet sybil ratios, shared upstream SOL funders, and same-slot bundles."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does this scanner separate AMM liquidity pools from whale wallets?","acceptedAnswer":{"@type":"Answer","text":"On Solana, user wallets (EOAs) are owned by the System Program with zero account data, whereas AMM liquidity vaults, bonding curves, and token lockers are owned by smart contract programs or hold initialized state. Batching getMultipleAccounts on top holder owners separates LP vaults without relying on brittle static address lists."}},{"@type":"Question","name":"Why track fresh-wallet ratios and shared upstream SOL funders?","acceptedAnswer":{"@type":"Answer","text":"In our 9.35M-trade Solana cohort audit, fresh wallets with no prior 7-day history showed 98.16% 7-day churn compared with 52.88% retention for established wallets. When multiple fresh top holders also received initial SOL from the same parent wallet or showed activity within 0–2 slots, review the underlying transfers. Proximity alone cannot prove a coordinated purchase."}},{"@type":"Question","name":"Does pasting a custom RPC URL send my API key to a backend server?","acceptedAnswer":{"@type":"Answer","text":"No. DeepDive Point runs 100% client-side as static HTML on GitHub Pages. Your optional HTTPS RPC endpoint stays in local browser tab memory and queries the Solana node directly from your browser."}}]}]}</script></head><body>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Solana Token Bundle & Funding Cluster Forensic Checker","url":"https://deepdivepoint-jpg.github.io/solana-bundle-check/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Client-side Solana SPL and Token-2022 forensic scanner checking mint/freeze authorities, non-LP top holder concentration, fresh-wallet sybil ratios, shared upstream SOL funders, and same-slot bundles."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does this scanner separate AMM liquidity pools from whale wallets?","acceptedAnswer":{"@type":"Answer","text":"On Solana, user wallets (EOAs) are owned by the System Program with zero account data, whereas AMM liquidity vaults, bonding curves, and token lockers are owned by smart contract programs or hold initialized state. Batching getMultipleAccounts on top holder owners separates LP vaults without relying on brittle static address lists."}},{"@type":"Question","name":"Why track fresh-wallet ratios and shared upstream SOL funders?","acceptedAnswer":{"@type":"Answer","text":"In our 9.35M-trade Solana cohort audit, fresh wallets with no prior 7-day history showed 98.16% 7-day churn compared with 52.88% retention for established wallets. When multiple fresh top holders also received initial SOL from the same parent wallet or showed activity within 0–2 slots, review the underlying transfers. Proximity alone cannot prove a coordinated purchase."}},{"@type":"Question","name":"Does pasting a custom RPC URL send my API key to a backend server?","acceptedAnswer":{"@type":"Answer","text":"No. DeepDive Point runs 100% client-side as static HTML on GitHub Pages. Your optional HTTPS RPC endpoint stays in local browser tab memory and queries the Solana node directly from your browser."}}]}]}</script><script defer src="/usage-v1.js" referrerpolicy="no-referrer"></script></head><body>
 <header><a class="brand" href="/"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#143861"/><path d="M7 11L20 19 33 11M7 19L20 27 33 19" fill="none" stroke="#80ecd7" stroke-width="3.4" stroke-linejoin="round"/><circle cx="20" cy="33" r="2" fill="white"/></svg>DeepDive Point</a>
 <nav><a href="/">Multi-RPC Costs</a><a href="/solana-rpc-pricing/">RPC Benchmarks</a><a href="/solana-rpc-check/">RPC Error Check</a><a href="/hyperliquid-builder-fees/">Perp Fee Audit</a><a href="https://github.com/deepdivepoint-jpg/solana-feed-check" rel="noreferrer">GitHub &amp; MCP ↗</a></nav></header>
 
@@ -54,7 +54,7 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 <div class="intro"><div class="tag">3-Layer client-side on-chain forensics</div><h1>Solana token bundle &amp; funding cluster scanner</h1>
 <p>Start with up to eight holders. Check mint and freeze permissions, possible shared funders and nearby activity. These signals cannot prove common ownership or a coordinated purchase.</p></div>
 
-<div class="grid">
+<div>
 <section class="box">
 <div class="line"><h2>Mint &amp; RPC scan controls</h2><div class="foot" style="margin:0"><button id="demoClean" type="button">Demo · Clean distribution</button><button id="demoBundle" type="button">Demo · Sybil slot bundle</button></div></div>
 <div style="margin-top:14px">
@@ -69,9 +69,43 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 <a href="#reportBox" id="viewReport" hidden>View scan results ↓</a>
 <p id="scanError" class="alert" role="alert"></p>
 
-<div id="rpcUpsell" class="upsell">
-<b id="upsellTitle" style="font-size:.94rem">Scanning many mints? Check your request budget.</b>
-<small style="margin:4px 0 10px">Try Quick Scan and cache repeated lookups first. If limits persist, <a href="/solana-rpc-check/#429">diagnose a 429</a> or <a href="/#rpc-compare">compare RPC plans</a>. Confirm history depth before subscribing.</small>
+<p id="retryScan" hidden><button type="button" id="quickRetry">Use Quick Scan</button> <a href="/solana-rpc-check/#scan-limit">Understand this 429 →</a></p>
+</section>
+
+
+</div>
+
+<section class="box row" tabindex="-1" id="reportBox" aria-live="polite">
+<div class="line">
+<div><div class="tag" id="reportMode">Offline Synthetic Example</div><h2 id="reportTitle" style="margin-top:4px">Forensic breakdown</h2></div>
+<span id="riskBadge" class="badge risk-low">Low risk signals</span>
+</div>
+
+<small id="coverage"></small>
+<div class="kpis">
+<div class="kpi"><small>Authorities &amp; hooks</small><b id="kpiAuth">Renounced</b></div>
+<div class="kpi"><small>Top-10 non-LP EOA share</small><b id="kpiTop10">0%</b></div>
+<div class="kpi"><small>Fresh-wallet cohort (&lt;15 tx / 48h)</small><b id="kpiFresh">0%</b></div>
+<div class="kpi"><small>Funder / slot clusters</small><b id="kpiClusters">0 / 0</b></div>
+</div>
+
+<div id="signalChips" class="chips"></div>
+<p id="clusterSummary" style="font-size:.94rem;margin:8px 0"></p>
+
+<div class="table-wrap">
+<table aria-label="Sampled non-LP top holder forensic table">
+<thead><tr><th>Holder (redacted)</th><th>Supply share</th><th>Recent tx count</th><th>Cohort status</th><th>Possible SOL funder</th><th>Earliest sampled slot</th></tr></thead>
+<tbody id="holderRows"></tbody>
+</table>
+</div>
+<small style="margin-top:10px">Program/LP vaults separated: <b id="lpShareText">0%</b> of total supply · Wallet identifiers are shortened in-browser. Empirical benchmark: in our 9.35M-row Solana buy-cohort study, fresh non-prior wallets exhibited 98.16% 7-day churn vs 52.88% D7 retention for established wallets.</small>
+</section>
+
+<div class="grid row"><section class="box"><h2>Next steps</h2>
+<p>Check how many holders have visible history before interpreting a cluster. An incomplete sample can miss older activity.</p>
+<details id="budget"><summary>Repeated RPC limits or high scan volume?</summary><div id="rpcUpsell" class="upsell">
+<b id="upsellTitle" style="font-size:.94rem">Repeated limits? Check your request budget.</b>
+<small style="margin:4px 0 10px">Try Quick Scan and cache repeated lookups first. If limits persist, <a href="/solana-rpc-check/#scan-limit">diagnose a 429</a>. Confirm history depth before subscribing.</small>
 <div class="foot" style="margin:0">
 <a class="cta" style="padding:.42rem .75rem;font-size:.84rem" rel="sponsored noreferrer" href="https://swiftnodes.io/?ref=jzeuas1t">SwiftNodes ($49 · 70 RPS un-metered)</a>
 <a class="cta" style="padding:.42rem .75rem;font-size:.84rem" rel="sponsored noreferrer" href="https://www.solanatracker.io/solana-rpc?ref=e4efzmwv">Solana Tracker (€39 · 20M cr)</a>
@@ -79,9 +113,7 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 </div>
 <small style="margin-top:7px">Ad · Partner referral links may earn DeepDive Point a commission at no extra cost (direct: <a href="https://swiftnodes.io/blog/best-solana-rpc-providers" rel="noreferrer">swiftnodes.io</a> · <a href="https://www.solanatracker.io/solana-rpc" rel="noreferrer">solanatracker.io</a> · <a href="https://getblock.io/nodes/sol/" rel="noreferrer">getblock.io</a>).</small>
 </div>
-</section>
-
-<aside class="box dark">
+</details></section><aside class="box dark">
 <div>
 <div class="tag">Read-only research</div>
 <h2 style="margin:6px 0 8px;color:#fff">Preview a quote</h2>
@@ -111,35 +143,7 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 </div>
 <small style="margin-top:6px">Ad · Data API link carries our partner referral code.</small>
 </div>
-</aside>
-</div>
-
-<section class="box row" id="reportBox" aria-live="polite">
-<div class="line">
-<div><div class="tag" id="reportMode">Offline Synthetic Example</div><h2 id="reportTitle" style="margin-top:4px">Forensic breakdown</h2></div>
-<span id="riskBadge" class="badge risk-low">Low risk signals</span>
-</div>
-
-<small id="coverage"></small>
-<div class="kpis">
-<div class="kpi"><small>Authorities &amp; hooks</small><b id="kpiAuth">Renounced</b></div>
-<div class="kpi"><small>Top-10 non-LP EOA share</small><b id="kpiTop10">0%</b></div>
-<div class="kpi"><small>Fresh-wallet cohort (&lt;15 tx / 48h)</small><b id="kpiFresh">0%</b></div>
-<div class="kpi"><small>Funder / slot clusters</small><b id="kpiClusters">0 / 0</b></div>
-</div>
-
-<div id="signalChips" class="chips"></div>
-<p id="clusterSummary" style="font-size:.94rem;margin:8px 0"></p>
-
-<div class="table-wrap">
-<table aria-label="Sampled non-LP top holder forensic table">
-<thead><tr><th>Holder (redacted)</th><th>Supply share</th><th>Recent tx count</th><th>Cohort status</th><th>Possible SOL funder</th><th>Earliest sampled slot</th></tr></thead>
-<tbody id="holderRows"></tbody>
-</table>
-</div>
-<small style="margin-top:10px">Program/LP vaults separated: <b id="lpShareText">0%</b> of total supply · Wallet identifiers are shortened in-browser. Empirical benchmark: in our 9.35M-row Solana buy-cohort study, fresh non-prior wallets exhibited 98.16% 7-day churn vs 52.88% D7 retention for established wallets.</small>
-</section>
-
+</aside></div>
 <section class="box row">
 <h2>Frequently asked Solana token forensic questions</h2>
 <details open><summary>How does this scanner separate AMM liquidity pools from whale wallets?</summary><p>On Solana, user wallets (EOAs) are owned by the System Program with zero account data, whereas AMM liquidity vaults, bonding curves, and token lockers are owned by smart contract programs or hold initialized state. Batching <code>getMultipleAccounts</code> on top holder owners separates LP vaults without relying on brittle static address lists.</p></details>
@@ -148,7 +152,7 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 </section>
 </main>
 
-<footer><b>DeepDive Point</b><small>Client-side on-chain forensics · Zero wallet custody, zero server telemetry · <a href="/">Multi-RPC Cost Hub</a></small></footer>
+<footer><b>DeepDive Point</b><small>Client-side on-chain forensics · Zero wallet custody, optional usage counts · <a href="/">Multi-RPC Cost Hub</a></small></footer>
 
 <script>
 'use strict';
@@ -398,9 +402,11 @@ let scanRevision=0;
 function clearScan(){
  scanRevision++;
  $('scanStatus').textContent=$('scanError').textContent='';
- $('reportBox').hidden=$('viewReport').hidden=true;
+ $('reportBox').hidden=$('viewReport').hidden=$('retryScan').hidden=true;
+ $('budget').open=false;
  $('rpcUpsell').classList.remove('hot');
 }
+let retryPending=false;
 async function runLiveScan(){
  if($('scanBtn').disabled)return;
  clearScan();
@@ -422,6 +428,10 @@ async function runLiveScan(){
   if(!Array.isArray(docs)||docs.length!==keys.length)throw new ScanError('getMultipleAccounts returned an incomplete batch.');
   return docs;
  };
+ const retry=retryPending;
+ retryPending=false;
+ globalThis.ddpCount?.('scan_start');
+ if(retry)globalThis.ddpCount?.('scan_retry');
  $('scanBtn').disabled=true;$('scanStatus').textContent='Querying mint & top accounts…';
  try{
   const acct=await call('getAccountInfo',[mint,{encoding:'jsonParsed',commitment:'finalized'}]);
@@ -518,12 +528,20 @@ async function runLiveScan(){
   const rep=analyzeForensicData({accountCount:largest.length,program,decimals,mintAuth,freezeAuth,riskyExts,rawSupply,eoaHolders,vaultSupply,sampledHolders});
   renderReport('Live On-Chain Scan · '+(custom?'Custom RPC':'MoltNode'),'Mint '+shortId(mint),rep);
   $('reportBox').hidden=$('viewReport').hidden=false;
+  globalThis.ddpCount?.('scan_result');
+  if(retry)globalThis.ddpCount?.('retry_result');
+  $('viewReport').textContent='View live scan results ↓';
+  $('reportBox').scrollIntoView?.({block:'nearest'});
   $('scanStatus').textContent='Completed · History available for '+rep.withHistory+'/'+target.length+' holders';
  }catch(err){
   if(revision!==scanRevision)return;
   $('scanStatus').textContent='';
   $('scanError').textContent=err instanceof ScanError?err.message:'Scan unavailable. Check the HTTPS endpoint and retry.';
-  if(err instanceof ScanError&&err.message.includes('throttled'))$('rpcUpsell').classList.add('hot');
+  if(err instanceof ScanError&&err.message.includes('throttled')){
+   $('rpcUpsell').classList.add('hot');$('retryScan').hidden=false;
+   globalThis.ddpCount?.('scan_limited');
+  }else globalThis.ddpCount?.('scan_failed');
+  retryPending=true;
  }finally{$('scanBtn').disabled=false}
 }
 
@@ -586,7 +604,7 @@ async function previewQuote(){
  }
 }
 for(const id of ['mintInput','payAmount','payAsset']){
- $(id).oninput=$(id).onchange=()=>{invalidateQuote();if(id==='mintInput')clearScan()};
+ $(id).oninput=$(id).onchange=()=>{invalidateQuote();if(id==='mintInput'){retryPending=false;clearScan()}};
 }
 if(typeof window!=='undefined'&&window.addEventListener){
  window.addEventListener('languagechange',()=>applyGeoGuard());
@@ -594,17 +612,26 @@ if(typeof window!=='undefined'&&window.addEventListener){
  window.addEventListener('pagehide',()=>invalidateQuote());
 }
 
-function loadDemo(key){
+function loadDemo(key,jump=false){
+ retryPending=false;
  invalidateQuote();
  clearScan();
  $('reportBox').hidden=false;
  const d=DEMOS[key];
  const rep=analyzeForensicData(d.data);
  renderReport(d.label,d.title,rep);
+ $('viewReport').hidden=false;
+ $('viewReport').textContent='Example · View results ↓';
+ if(jump)$('reportBox').focus?.();
 }
 
-$('demoClean').onclick=()=>loadDemo('clean');
-$('demoBundle').onclick=()=>loadDemo('bundle');
+$('demoClean').onclick=()=>loadDemo('clean',true);
+$('demoBundle').onclick=()=>loadDemo('bundle',true);
+$('quickRetry').onclick=()=>{
+ $('scanDepth').value='6';clearScan();
+ $('scanStatus').textContent='Quick Scan selected. Wait for the rate limit to reset, then run again.';
+ $('scanBtn').focus?.();
+};
 $('scanBtn').onclick=runLiveScan;
 $('quoteBtn').onclick=previewQuote;
 
