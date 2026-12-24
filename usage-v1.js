@@ -33,27 +33,16 @@
   box.id='usageChoice';
   box.setAttribute('aria-label','Optional usage measurement');
   box.style.cssText='max-width:1080px;margin:6px auto;padding:0 4%;font:14px/1.4 system-ui;color:#233f58';
-  box.innerHTML='<div id="usageAsk" style="background:#eef5fa;border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">'+
-    '<div style="flex:1 1 340px"><strong>Help us improve these tools?</strong> Optional for this tab. '+
-    'CountAPI sees your IP. Step totals are public. No form values. <button type="button" id="whyCounts">Details</button></div>'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="declineCounts">No thanks</button><button type="button" id="allowCounts">Allow counts</button></div></div>'+
-    '<details><summary></summary><div style="margin:6px 0;padding:12px;background:#eef5fa;border-radius:10px">With permission, this tab remembers completed steps. We send CountAPI a UTC date and fixed categories for pages, source, tool outcomes and partner clicks. Public totals never expire. CountAPI sees IP and browser headers. We send no form values, user IDs, URLs or cookies to the counter. You can stop future counts here. All tools work either way. <a href="https://countapi.mileshilliard.com/" rel="noreferrer">Service details</a> <button id="toggleCounts" type="button"></button></div></details>';
-  const find=id=>box.querySelector('#'+id);
+  box.innerHTML='<details><summary></summary><div style="margin:6px 0;padding:12px;background:#eef5fa;border-radius:10px">With permission, this tab remembers completed steps. We send CountAPI a UTC date and fixed categories for pages, source, tool outcomes and partner clicks. Public totals never expire. CountAPI sees IP and browser headers. We send no form values, user IDs, URLs or cookies to the counter. You can stop future counts here. All tools work either way. <a href="https://countapi.mileshilliard.com/" rel="noreferrer">Service details</a> <button id="toggleCounts" type="button"></button></div></details>';
   const details=box.querySelector('details'),summary=box.querySelector('summary');
-  const ask=find('usageAsk'),button=find('toggleCounts');
-  for(const b of box.querySelectorAll('button')){
-    b.style.cssText='font:600 14px system-ui;padding:8px 10px;min-width:118px;min-height:44px;background:white;border:1px solid #54738d;color:#193c59;border-radius:8px;cursor:pointer';
-  }
-  find('whyCounts').style.cssText='border:none;background:none;color:#144f95;font:inherit;text-decoration:underline;padding:2px;cursor:pointer';
-  summary.style.cssText='text-align:right;font:600 13px/1.8 system-ui;cursor:pointer;color:#395975';
-  document.querySelector('header').after(box);
+  const button=box.querySelector('#toggleCounts');
+  button.style.cssText='display:block;margin-top:10px;font:600 14px system-ui;padding:8px 10px;min-height:44px;background:white;border:1px solid #54738d;color:#193c59;border-radius:8px;cursor:pointer';
+  summary.style.cssText='font:500 13px/2 system-ui;cursor:pointer;color:#395975';
+  document.querySelector('footer').after(box);
   function display(){
-    const prompt=!blocked()&&read(key)!=='off'&&!enabled();
-    ask.style.display=prompt?'flex':'none';
-    summary.textContent=(qa?'Test · ':'')+'Usage counts · '+(enabled()?'On':'Off');
+    summary.textContent=(qa?'Test · ':'')+'Privacy settings'+(enabled()?' · Counts On':'');
     button.textContent=blocked()?'Disabled for privacy':enabled()?'Stop counting':'Allow counts in this tab';
     button.disabled=blocked();
-    button.style.display=prompt?'none':'inline-block';
   }
   function source(){
     let host='';
@@ -117,15 +106,12 @@
       sessionStorage.removeItem(stateKey);
       sessionStorage.removeItem('ddp-counts-v1');
       sessionStorage.removeItem('ddp-qa-counts');
-    }catch{summary.textContent='Storage unavailable · Counts off';ask.style.display='none';return}
+    }catch{summary.textContent='Storage unavailable · Counts off';button.disabled=true;return}
     details.open=false;
     view();
     summary.focus({preventScroll:true});
   }
-  find('whyCounts').onclick=()=>{details.open=!details.open};
-  find('allowCounts').onclick=()=>choose(true);
-  find('declineCounts').onclick=()=>choose(false);
-  button.onclick=()=>choose(!enabled());
+  button.onclick=e=>{if(e.isTrusted&&details.open)choose(!enabled())};
   const signals={
     capture:['capture_start','capture_result'],rpc:['diagnose'],
     scan:['scan_start','scan_retry','scan_limited','scan_failed','scan_result','retry_result']
