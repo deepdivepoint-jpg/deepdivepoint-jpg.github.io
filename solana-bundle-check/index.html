@@ -29,7 +29,7 @@ button{color:#174ba6;background:#edf3ff;border:1px solid #d2e1fc;font-size:.88re
 label{display:block;font-size:.91rem;font-weight:620}input,select{display:block;width:100%;border:1px solid #c7d2e2;color:#143057;background:#f9fbfe;padding:10px 12px;margin:5px 0 0;font-size:.98rem;font-variant-numeric:tabular-nums}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem}
 .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.04em}
-.risk-low{background:#d1f7e8;color:#08523d}.risk-elevated{background:#fff0cf;color:#7d4900}.risk-high{background:#ffe0de;color:#8c1d18}
+.risk-unknown{background:#e3eaf4;color:#314563}.risk-low{background:#d1f7e8;color:#08523d}.risk-elevated{background:#fff0cf;color:#7d4900}.risk-high{background:#ffe0de;color:#8c1d18}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.chip{font:600 .8rem ui-monospace,monospace;padding:4px 9px;border-radius:7px;background:#eef3fb;color:#1d3f72;border:1px solid #d5e2f6}
 .chip.warn{background:#fff4e3;color:#804804;border-color:#f3d6a8}
 .dark{background:#102943;color:#eff7ff;border-color:#102943}.dark p,.dark small{color:#c8ddf0}.dark .tag{color:#86efd5}
@@ -43,7 +43,7 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 .alert{color:#9e3800;font-weight:600;margin-top:8px}footer{border-top:1px solid #d2deea;padding:24px 0 44px;margin-top:26px}
 @media(max-width:860px){.grid,.two{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
 [hidden]{display:none!important}.grid>*,.two>*{min-width:0}
-#quoteOut,#scanError{overflow-wrap:anywhere}
+.chip,#quoteOut,#scanError,#scanStatus{overflow-wrap:anywhere}
 @media(max-width:540px){.two{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:1rem;overflow-wrap:anywhere}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Solana Token Bundle & Funding Cluster Forensic Checker","url":"https://deepdivepoint-jpg.github.io/solana-bundle-check/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Client-side Solana SPL and Token-2022 forensic scanner checking mint/freeze authorities, non-LP top holder concentration, fresh-wallet sybil ratios, shared upstream SOL funders, and same-slot bundles."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does this scanner separate AMM liquidity pools from whale wallets?","acceptedAnswer":{"@type":"Answer","text":"On Solana, user wallets (EOAs) are owned by the System Program with zero account data, whereas AMM liquidity vaults, bonding curves, and token lockers are owned by smart contract programs or hold initialized state. Batching getMultipleAccounts on top holder owners separates LP vaults without relying on brittle static address lists."}},{"@type":"Question","name":"Why track fresh-wallet ratios and shared upstream SOL funders?","acceptedAnswer":{"@type":"Answer","text":"In our 9.35M-trade Solana cohort audit, fresh wallets with no prior 7-day history showed 98.16% 7-day churn compared with 52.88% retention for established wallets. When multiple fresh top holders also received initial SOL from the same parent wallet or showed activity within 0–2 slots, review the underlying transfers. Proximity alone cannot prove a coordinated purchase."}},{"@type":"Question","name":"Does pasting a custom RPC URL send my API key to a backend server?","acceptedAnswer":{"@type":"Answer","text":"No. DeepDive Point runs 100% client-side as static HTML on GitHub Pages. Your optional HTTPS RPC endpoint stays in local browser tab memory and queries the Solana node directly from your browser."}}]}]}</script></head><body>
@@ -52,7 +52,7 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 
 <main>
 <div class="intro"><div class="tag">3-Layer client-side on-chain forensics</div><h1>Solana token bundle &amp; funding cluster scanner</h1>
-<p>Start with a six-holder sample. Check mint and freeze permissions, possible shared funders and nearby activity. These signals cannot prove common ownership or a coordinated purchase.</p></div>
+<p>Start with up to eight holders. Check mint and freeze permissions, possible shared funders and nearby activity. These signals cannot prove common ownership or a coordinated purchase.</p></div>
 
 <div class="grid">
 <section class="box">
@@ -61,10 +61,12 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 <label>Solana SPL or Token-2022 mint address<input id="mintInput" class="mono" type="text" maxlength="50" spellcheck="false" autocomplete="off" placeholder="Paste 32–44 char Base58 mint address"></label>
 </div>
 <div class="two" style="margin-top:12px">
-<label>Scan depth<select id="scanDepth"><option value="6" selected>Quick Scan (up to 6 holders)</option><option value="14">Deep Scan (up to 14 holders)</option></select></label>
-<label>Optional custom HTTPS RPC (kept in tab memory only)<input id="customRpc" class="mono" type="url" spellcheck="false" autocomplete="off" placeholder="https://solana-rpc.publicnode.com"></label>
+<label>Scan depth<select id="scanDepth"><option value="6">Quick Scan (up to 6 holders)</option><option value="8" selected>Standard (up to 8 holders)</option><option value="14">Deep Scan (up to 14 holders)</option></select></label>
+<label>Optional custom HTTPS RPC (kept in tab memory only)<input id="customRpc" class="mono" type="url" spellcheck="false" autocomplete="off" placeholder="https://moltnode.ag/solana"></label>
 </div>
-<div class="foot" style="margin:14px 0 6px"><button id="scanBtn" class="primary" type="button">Run Forensic Scan</button><span id="scanStatus" style="font-size:.88rem;color:#355275;font-weight:600"></span></div>
+<small style="margin-top:10px">MoltNode and its upstream providers receive the mint, account and transaction queries by default. A custom RPC replaces MoltNode for the entire scan.</small>
+<div class="foot" style="margin:14px 0 6px"><button id="scanBtn" class="primary" type="button">Run Forensic Scan</button><span id="scanStatus" role="status" style="font-size:.88rem;color:#355275;font-weight:600"></span></div>
+<a href="#reportBox" id="viewReport" hidden>View scan results ↓</a>
 <p id="scanError" class="alert" role="alert"></p>
 
 <div id="rpcUpsell" class="upsell">
@@ -118,6 +120,7 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 <span id="riskBadge" class="badge risk-low">Low risk signals</span>
 </div>
 
+<small id="coverage"></small>
 <div class="kpis">
 <div class="kpi"><small>Authorities &amp; hooks</small><b id="kpiAuth">Renounced</b></div>
 <div class="kpi"><small>Top-10 non-LP EOA share</small><b id="kpiTop10">0%</b></div>
@@ -130,7 +133,7 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 
 <div class="table-wrap">
 <table aria-label="Sampled non-LP top holder forensic table">
-<thead><tr><th>Holder (redacted)</th><th>Supply share</th><th>Recent tx count</th><th>Cohort status</th><th>Initial SOL funder</th><th>Earliest sampled slot</th></tr></thead>
+<thead><tr><th>Holder (redacted)</th><th>Supply share</th><th>Recent tx count</th><th>Cohort status</th><th>Possible SOL funder</th><th>Earliest sampled slot</th></tr></thead>
 <tbody id="holderRows"></tbody>
 </table>
 </div>
@@ -150,7 +153,7 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const DEFAULT_RPC="https://solana-rpc.publicnode.com";
+const DEFAULT_RPC="https://moltnode.ag/solana";
 const JUP_API_BASE="https://api.jup.ag/swap/v2";
 const SYSTEM_PROGRAM='1'.repeat(32);
 const WSOL_MINT='So11111111111111111111'+'111111111111111111112';
@@ -235,7 +238,8 @@ function analyzeForensicData(input){
  const top10Pct=pct(eoaHolders.slice(0,10).reduce((a,b)=>a+b.amount,0));
  const vaultPct=pct(vaultSupply);
  const freshCount=sampledHolders.filter(h=>h.fresh).length;
- const freshPct=sampledHolders.length?Number(((100*freshCount)/sampledHolders.length).toFixed(1)):0;
+ const withHistory=sampledHolders.filter(h=>h.txCount>0).length;
+ const freshPct=withHistory?Number(((100*freshCount)/withHistory).toFixed(1)):null;
 
  const byFunder=new Map();
  for(const h of sampledHolders){
@@ -261,13 +265,14 @@ function analyzeForensicData(input){
  if(freezeAuth)signals.push('FREEZE_AUTHORITY_ACTIVE');
  if(riskyExts.length)signals.push('RISKY_TOKEN2022_EXTENSION');
  if(top10Pct>=35)signals.push('HIGH_TOP10_CONCENTRATION');
- if(sampledHolders.length>=3&&freshPct>=50)signals.push('HIGH_FRESH_WALLET_COHORT');
+ if(withHistory>=3&&freshPct>=50)signals.push('HIGH_FRESH_WALLET_COHORT');
  if(sharedClusters.length)signals.push('SHARED_UPSTREAM_FUNDER');
  if(slotBundles.length)signals.push('COORDINATED_SLOT_BUNDLE');
 
  const highSet=new Set(['FREEZE_AUTHORITY_ACTIVE','SHARED_UPSTREAM_FUNDER','RISKY_TOKEN2022_EXTENSION']);
- const riskLevel=signals.some(s=>highSet.has(s))||signals.length>=3?'high':signals.length?'elevated':'low';
- return{program,decimals,mintAuth,freezeAuth,riskyExts,top5Pct,top10Pct,vaultPct,freshCount,freshPct,sharedClusters,slotBundles,sampledHolders,signals,riskLevel};
+ const incomplete=!withHistory||withHistory<sampledHolders.length;
+ const riskLevel=signals.some(s=>highSet.has(s))||signals.length>=3?'high':signals.length?'elevated':incomplete?'unknown':'low';
+ return{withHistory,accountCount:input.accountCount,program,decimals,mintAuth,freezeAuth,riskyExts,top5Pct,top10Pct,vaultPct,freshCount,freshPct,sharedClusters,slotBundles,sampledHolders,signals,riskLevel};
 }
 
 function renderReport(label,title,rep){
@@ -275,7 +280,11 @@ function renderReport(label,title,rep){
  $('reportTitle').textContent=title;
  const badge=$('riskBadge');
  badge.className='badge risk-'+rep.riskLevel;
- badge.textContent=rep.riskLevel==='high'?'High risk signals':rep.riskLevel==='elevated'?'Elevated signals':'Low risk signals';
+ badge.textContent={high:'High risk signals',elevated:'Elevated signals',low:'Low risk signals',unknown:'Insufficient history'}[rep.riskLevel];
+ const signatures=rep.sampledHolders.reduce((n,h)=>n+h.txCount,0);
+ $('coverage').textContent=rep.accountCount?
+  rep.accountCount+' ranked token accounts · History available for '+rep.withHistory+'/'+rep.sampledHolders.length+' holders · '+signatures+' signatures sampled. The earliest sample may not be the first transaction.':
+  'Synthetic example. Run a scan to see live results.';
 
  const authParts=[];
  if(rep.mintAuth)authParts.push('Mint ON');
@@ -283,26 +292,28 @@ function renderReport(label,title,rep){
  if(rep.riskyExts.length)authParts.push(rep.riskyExts.join(', '));
  $('kpiAuth').textContent=authParts.length?authParts.join(' · '):'Renounced ('+rep.program+')';
  $('kpiTop10').textContent=rep.top10Pct.toFixed(2)+'%';
- $('kpiFresh').textContent=rep.freshPct.toFixed(1)+'% ('+rep.freshCount+'/'+rep.sampledHolders.length+')';
+ $('kpiFresh').textContent=rep.freshPct===null?'Unknown':rep.freshPct.toFixed(1)+'% ('+rep.freshCount+'/'+rep.withHistory+')';
  $('kpiClusters').textContent=rep.sharedClusters.length+' funder / '+rep.slotBundles.length+' slot';
  $('lpShareText').textContent=rep.vaultPct.toFixed(2)+'%';
 
  const chips=$('signalChips');chips.replaceChildren();
  if(!rep.signals.length){
-  const c=document.createElement('span');c.className='chip';c.textContent='NO_CRITICAL_BUNDLE_FLAGS_IN_SAMPLE';chips.append(c);
+  const c=document.createElement('span');c.className='chip';c.textContent=rep.riskLevel==='unknown'?'INSUFFICIENT_HISTORY':'NO_CRITICAL_BUNDLE_FLAGS_IN_SAMPLE';chips.append(c);
  }else{
   for(const s of rep.signals){const c=document.createElement('span');c.className='chip warn';c.textContent=s;chips.append(c)}
  }
 
  const notes=[];
+ if(!rep.sampledHolders.length)notes.push('No eligible holders in this sample.');
+ if(rep.withHistory<rep.sampledHolders.length)notes.push('Holders without visible history are excluded from the fresh-wallet percentage.');
  if(rep.sharedClusters.length)notes.push('Shared upstream SOL funder '+shortId(rep.sharedClusters[0].funder)+' funded '+rep.sharedClusters[0].count+' top holders.');
- if(rep.slotBundles.length)notes.push(rep.slotBundles[0].count+' sampled top holders entered within '+rep.slotBundles[0].delta+' slots around slot '+rep.slotBundles[0].anchorSlot.toLocaleString('en-US')+'.');
+ if(rep.slotBundles.length)notes.push(rep.slotBundles[0].count+' sampled holders had activity within '+rep.slotBundles[0].delta+' slots around slot '+rep.slotBundles[0].anchorSlot.toLocaleString('en-US')+'.');
  $('clusterSummary').textContent=notes.join(' ')||'No shared upstream SOL funder or <=2-slot entry bundle detected across sampled non-LP top holders.';
 
  const tbody=$('holderRows');tbody.replaceChildren();
  for(const h of rep.sampledHolders){
   const tr=document.createElement('tr');
-  const vals=[shortId(h.id),h.pct.toFixed(2)+'%',String(h.txCount),h.fresh?'Fresh (<15 tx / 48h)':'Established',shortId(h.funder),Number.isInteger(h.slot)?h.slot.toLocaleString('en-US'):'—'];
+  const vals=[shortId(h.id),h.pct.toFixed(2)+'%',String(h.txCount),h.fresh===null?'Unknown':h.fresh?'Fresh (<15 tx / 48h)':'Established',shortId(h.funder),Number.isInteger(h.slot)?h.slot.toLocaleString('en-US'):'—'];
   vals.forEach((v,idx)=>{
    const td=document.createElement('td');
    if(idx===0||idx===4)td.className='mono';
@@ -349,23 +360,45 @@ const DEMOS={
  }
 };
 
-async function rpcCall(rpcUrl,method,params){
- const res=await fetch(rpcUrl,{signal:typeof AbortSignal!=='undefined'?AbortSignal.timeout(15000):undefined,credentials:'omit',redirect:'error',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
- if(res.status===429)throw new Error('HTTP_429');
- if(!res.ok)throw new Error('RPC HTTP '+res.status);
- const doc=await res.json();
- if(doc.error){
-  if(doc.error.code===429||doc.error.code===-32005)throw new Error('HTTP_429');
-  throw new Error('RPC error '+(doc.error.code??'unknown'));
+class ScanError extends Error {}
+async function rpcCall(url,method,params){
+ let res;
+ try{
+  res=await fetch(url,{signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(15000):undefined,
+   credentials:'omit',redirect:'error',method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+ }catch{
+  throw new ScanError(method+' failed. Check your connection and the RPC’s browser access settings.');
+ }
+ const limited=code=>new ScanError(method+' was throttled ('+code+'). Wait before retrying or choose another RPC.');
+ if(res.status===429)throw limited('HTTP 429');
+ if(res.status===403)throw new ScanError(method+' was denied (HTTP 403). Choose an RPC that allows this method.');
+ if(!res.ok)throw new ScanError(method+' failed (HTTP '+res.status+'). Try again later.');
+ const doc=await res.json().catch(()=>null);
+ if(!doc||typeof doc!=='object'||('result' in doc)===('error' in doc)){
+  throw new ScanError(method+' returned an invalid RPC response.');
+ }
+ if('error' in doc){
+  const code=doc.error?.code;
+  if(code===429||code===-32005)throw limited('RPC '+code);
+  throw new ScanError(method+' failed'+(Number.isSafeInteger(code)?' (RPC '+code+')':'')+'. Check RPC method support.');
  }
  return doc.result;
+}
+
+function validKey(value){
+ try{decodeBase58(value);return true}catch{return false}
+}
+function readAmount(value){
+ if(typeof value!=='string'||!/^\d{1,20}$/.test(value))throw new ScanError('Invalid token amount. Check your RPC.');
+ return BigInt(value);
 }
 
 let scanRevision=0;
 function clearScan(){
  scanRevision++;
  $('scanStatus').textContent=$('scanError').textContent='';
- $('reportBox').hidden=true;
+ $('reportBox').hidden=$('viewReport').hidden=true;
  $('rpcUpsell').classList.remove('hot');
 }
 async function runLiveScan(){
@@ -379,20 +412,34 @@ async function runLiveScan(){
  const custom=$('customRpc').value.trim();
  if(custom&&!custom.startsWith('https://')){$('scanError').textContent='Custom RPC URL must start with https://';return}
  const rpcUrl=custom||DEFAULT_RPC;
- const maxHolders=Number($('scanDepth').value)||6;
+ const maxHolders=Number($('scanDepth').value)||8;
+ const call=async(method,params)=>{
+  if(revision!==scanRevision)throw new ScanError('Scan cancelled.');
+  return rpcCall(rpcUrl,method,params);
+ };
+ const accounts=async(keys,encoding)=>{
+  const docs=(await call('getMultipleAccounts',[keys,{encoding,commitment:'finalized'}]))?.value;
+  if(!Array.isArray(docs)||docs.length!==keys.length)throw new ScanError('getMultipleAccounts returned an incomplete batch.');
+  return docs;
+ };
  $('scanBtn').disabled=true;$('scanStatus').textContent='Querying mint & top accounts…';
  try{
-  const acct=await rpcCall(rpcUrl,'getAccountInfo',[mint,{encoding:'jsonParsed',commitment:'finalized'}]);
+  const acct=await call('getAccountInfo',[mint,{encoding:'jsonParsed',commitment:'finalized'}]);
   const val=acct?.value;
-  if(!val)throw new Error('Mint account not found on Solana mainnet.');
+  if(!val)throw new ScanError('Mint account not found on Solana mainnet.');
   if(!['spl-token','spl-token-2022'].includes(val.data?.program)||val.data?.parsed?.type!=='mint'){
-   throw new Error('Expected a parsed SPL or Token-2022 mint. Check the address and RPC response.');
+   throw new ScanError('Expected a parsed SPL or Token-2022 mint. Check the address and RPC response.');
   }
-  const program=val.data?.program||(String(val.owner).includes('Tokenz')?'spl-token-2022':'spl-token');
-  const info=val.data?.parsed?.info||{};
-  const decimals=Number(info.decimals||0);
-  let rawSupply=Number(info.supply||0);
-  if(!rawSupply){const sup=await rpcCall(rpcUrl,'getTokenSupply',[mint,{commitment:'finalized'}]);rawSupply=Number(sup?.value?.amount||0)}
+  const program=val.data.program;
+  const info=val.data.parsed.info;
+  const decimals=info?.decimals;
+  if(!Number.isInteger(decimals)||decimals<0||decimals>255)throw new ScanError('getAccountInfo returned invalid mint decimals.');
+  let rawSupply=Number(readAmount(info.supply));
+  if(!rawSupply){
+   const sup=await call('getTokenSupply',[mint,{commitment:'finalized'}]);
+   rawSupply=Number(readAmount(sup?.value?.amount));
+   if(!rawSupply)throw new ScanError('A positive supply is required to calculate concentration.');
+  }
   const mintAuth=Boolean(info.mintAuthority),freezeAuth=Boolean(info.freezeAuthority);
   const riskyExts=[];
   for(const ext of(info.extensions||[])){
@@ -403,27 +450,32 @@ async function runLiveScan(){
     }else riskyExts.push(ext.extension);
    }
   }
-  const largest=(await rpcCall(rpcUrl,'getTokenLargestAccounts',[mint,{commitment:'finalized'}]))?.value||[];
-  const taAddrs=largest.map(x=>x.address).filter(Boolean).slice(0,20);
-  const ownerMap=new Map();
-  if(taAddrs.length){
-   const taDocs=(await rpcCall(rpcUrl,'getMultipleAccounts',[taAddrs,{encoding:'jsonParsed',commitment:'finalized'}]))?.value||[];
-   taAddrs.forEach((addr,i)=>{
-    const amt=Number(largest[i]?.amount||0);
-    const ow=taDocs[i]?.data?.parsed?.info?.owner||addr;
-    if(amt>0)ownerMap.set(ow,(ownerMap.get(ow)||0)+amt);
-   });
+  const ranked=(await call('getTokenLargestAccounts',[mint,{commitment:'finalized'}]))?.value;
+  if(!Array.isArray(ranked)||!ranked.length)throw new ScanError('getTokenLargestAccounts returned no ranked accounts.');
+  const largest=ranked.slice(0,20);
+  const taAddrs=largest.map(x=>x?.address);
+  const balances=largest.map(x=>readAmount(x?.amount));
+  if(!taAddrs.every(validKey)||new Set(taAddrs).size!==taAddrs.length||
+     !balances[0]||balances.some((v,i)=>i>0&&v>balances[i-1])){
+   throw new ScanError('getTokenLargestAccounts returned an invalid ranking.');
   }
-  const sortedOwners=[...ownerMap.entries()].sort((a,b)=>b[1]-a[1]).slice(0,20);
+  const ownerMap=new Map();
+  const taDocs=await accounts(taAddrs,'jsonParsed');
+  taDocs.forEach((doc,i)=>{
+   if(!balances[i])return;
+   const details=doc?.data?.parsed?.info;
+   if(details?.mint!==mint||!validKey(details.owner))throw new ScanError('getMultipleAccounts could not verify the mint and owner.');
+   ownerMap.set(details.owner,(ownerMap.get(details.owner)||0n)+balances[i]);
+  });
+  const sortedOwners=[...ownerMap.entries()].sort((a,b)=>Number(b[1]-a[1])).map(([pk,v])=>[pk,Number(v)]);
   const uniquePks=sortedOwners.map(x=>x[0]);
   const vaultSet=new Set();
-  if(uniquePks.length){
-   const owDocs=(await rpcCall(rpcUrl,'getMultipleAccounts',[uniquePks,{encoding:'base64',commitment:'finalized'}]))?.value||[];
-   uniquePks.forEach((pk,i)=>{
-    const d=owDocs[i];
-    if(d&&(d.executable||d.owner!==SYSTEM_PROGRAM||(Array.isArray(d.data)&&d.data[0]&&d.data[0].length>0)))vaultSet.add(pk);
-   });
-  }
+  const owDocs=await accounts(uniquePks,'base64');
+  owDocs.forEach((d,i)=>{
+   if(d===null)return;
+   if(!validKey(d?.owner)||!Array.isArray(d.data)||typeof d.data[0]!=='string')throw new ScanError('getMultipleAccounts returned invalid owner data.');
+   if(d.executable||d.owner!==SYSTEM_PROGRAM||d.data[0].length>0)vaultSet.add(uniquePks[i]);
+  });
   const eoaHolders=sortedOwners.filter(([pk])=>!vaultSet.has(pk)).map(([pk,amount])=>({pk,amount}));
   const vaultSupply=sortedOwners.filter(([pk])=>vaultSet.has(pk)).reduce((s,[,amt])=>s+amt,0);
   const nowSec=Math.floor(Date.now()/1000);
@@ -433,38 +485,45 @@ async function runLiveScan(){
    if(revision!==scanRevision)return;
    $('scanStatus').textContent='Tracing holder '+(i+1)+'/'+target.length+'…';
    const {pk,amount}=target[i];
-   const sigs=(await rpcCall(rpcUrl,'getSignaturesForAddress',[pk,{limit:25,commitment:'finalized'}]))||[];
+   const history=[pk,{limit:25,commitment:'finalized'}];
+   let sigs=await call('getSignaturesForAddress',history);
+   if(Array.isArray(sigs)&&!sigs.length)sigs=await call('getSignaturesForAddress',history);
+   if(!Array.isArray(sigs)||sigs.length>25||sigs.some(s=>typeof s?.signature!=='string'||!s.signature)){
+    throw new ScanError('getSignaturesForAddress returned invalid history.');
+   }
    const oldest=sigs[sigs.length-1];
-   const fresh=sigs.length<15||(oldest?.blockTime&&(nowSec-oldest.blockTime)<48*3600);
+   const fresh=oldest?(sigs.length<15||(Number.isInteger(oldest.blockTime)&&nowSec-oldest.blockTime<48*3600)):null;
    let funder=null,slot=oldest?.slot??null;
-   if(oldest?.signature){
-    const tx=await rpcCall(rpcUrl,'getTransaction',[oldest.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:1,commitment:'finalized'}]);
+   if(oldest){
+    const params=[oldest.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:1,commitment:'finalized'}];
+    let tx=await call('getTransaction',params);
+    if(tx===null)tx=await call('getTransaction',params);
+    if(!tx?.meta||typeof tx.meta!=='object'||!Array.isArray(tx.transaction?.message?.accountKeys)){
+     throw new ScanError('getTransaction returned incomplete history. Try an RPC with archive access.');
+    }
     funder=extractFunder(tx,pk);
-    if(slot===null&&Number.isInteger(tx?.slot))slot=tx.slot;
+    slot=slot??tx.slot??null;
+    if(slot!==null&&!Number.isSafeInteger(slot))throw new ScanError('Invalid transaction slot.');
    }
    sampledHolders.push({
     id:pk,
     pct:rawSupply>0?Number(((100*amount)/rawSupply).toFixed(2)):0,
     txCount:sigs.length,
-    fresh:Boolean(fresh),
+    fresh,
     funder,
     slot
    });
   }
   if(revision!==scanRevision)return;
-  $('reportBox').hidden=false;
-  const rep=analyzeForensicData({program,decimals,mintAuth,freezeAuth,riskyExts,rawSupply,eoaHolders,vaultSupply,sampledHolders});
-  renderReport('Live On-Chain Scan · '+(custom?'Custom RPC':'Public RPC'),'Mint '+shortId(mint),rep);
-  $('scanStatus').textContent='Completed ('+target.length+' holders traced)';
+  const rep=analyzeForensicData({accountCount:largest.length,program,decimals,mintAuth,freezeAuth,riskyExts,rawSupply,eoaHolders,vaultSupply,sampledHolders});
+  renderReport('Live On-Chain Scan · '+(custom?'Custom RPC':'MoltNode'),'Mint '+shortId(mint),rep);
+  $('reportBox').hidden=$('viewReport').hidden=false;
+  $('scanStatus').textContent='Completed · History available for '+rep.withHistory+'/'+target.length+' holders';
  }catch(err){
   if(revision!==scanRevision)return;
   $('scanStatus').textContent='';
-  if(err.message==='HTTP_429'){
-   $('scanError').textContent='RPC throttled (HTTP 429). Wait before retrying, then try Quick Scan. Check method limits before upgrading.';
-   $('rpcUpsell').classList.add('hot');
-  }else{
-   $('scanError').textContent=/^(Mint account|Expected a parsed|RPC HTTP |RPC error )/.test(err.message)?err.message:'Scan unavailable. Check the HTTPS endpoint and retry.';
-  }
+  $('scanError').textContent=err instanceof ScanError?err.message:'Scan unavailable. Check the HTTPS endpoint and retry.';
+  if(err instanceof ScanError&&err.message.includes('throttled'))$('rpcUpsell').classList.add('hot');
  }finally{$('scanBtn').disabled=false}
 }
 
