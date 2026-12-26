@@ -12,6 +12,7 @@
   if (!page) return;
   const events = new Set([
     'view_home','view_rpc','view_scan','view_capture','view_pricing','view_replay','view_fees','view_poll',
+    'from_legacy','legacy_action','legacy_useful','legacy_after_result','from_bluesky','bluesky_action','bluesky_useful','bluesky_after_result','tracker_visible','tracker_after','tracker_direct','tracker_home','tracker_rpc','tracker_pricing','tracker_poll','tracker_replay','tracker_scan','tracker_src_legacy','tracker_src_bluesky','tracker_src_github','tracker_src_pypi','tracker_src_cli','tracker_src_search','tracker_src_other','tracker_src_internal','tracker_src_unknown','tracker_product_rpc','tracker_product_grpc','tracker_product_data','budget_result','batch_edit','batch_result','replay_edit','replay_result','cost_edit','cost_result',
     'from_pypi','from_cli','fee_edit','fee_result','fee_compare','rpc_example','github_action','github_useful','github_after_result','pypi_action','pypi_useful','pypi_after_result','cli_action','cli_useful','cli_after_result','search_action','search_useful','search_after_result',
     'from_github','from_search','from_other','from_internal','from_unknown',
     'page','action','useful','after_result','outbound',
@@ -49,7 +50,7 @@
   box.id='usageChoice';
   box.setAttribute('aria-label','Privacy settings');
   box.style.cssText='max-width:1080px;margin:6px auto;padding:0 4%;font:14px/1.4 system-ui;color:#233f58';
-  box.innerHTML='<details><summary></summary><div style="margin:6px 0;padding:12px;background:#eef5fa;border-radius:10px">We automatically count page loads, broad sources, tool steps and partner clicks. We send only preset categories to our Google Apps Script counter. It stores public UTC daily totals, no IPs, browser details, cookies, IDs, URLs or form values. Hosting providers process network data. Two internal links label the source tool without identifying you. Opting out saves only a preference in this browser. <a href="https://policies.google.com/privacy" rel="noreferrer">Google privacy</a> <button id="toggleCounts" type="button"></button></div></details>';
+  box.innerHTML='<details><summary></summary><div style="margin:6px 0;padding:12px;background:#eef5fa;border-radius:10px">We automatically count page loads, broad sources, tool steps, partner link visibility and clicks by source, page and product. We send only preset categories to our Google Apps Script counter. It stores public UTC daily totals, no IPs, browser details, cookies, IDs, URLs or form values. Hosting providers process network data. Two internal links label the source tool without identifying you. Opting out saves only a preference in this browser. <a href="https://policies.google.com/privacy" rel="noreferrer">Google privacy</a> <button id="toggleCounts" type="button"></button></div></details>';
   const details=box.querySelector('details'),summary=box.querySelector('summary');
   const button=box.querySelector('#toggleCounts');
   button.style.cssText='display:block;margin-top:10px;font:600 14px system-ui;padding:8px 10px;min-height:44px;background:white;border:1px solid #54738d;color:#193c59;border-radius:8px;cursor:pointer';
@@ -66,6 +67,8 @@
     if(arrival||host===location.hostname)return 'internal';
     const src=new URLSearchParams(location.search).get('src');
     if(src==='internal')return 'internal';
+    if(src==='legacy'||host==='deepdive-point.constellacycle.chatgpt.site')return 'legacy';
+    if(host==='bsky.app')return 'bluesky';
     if(src==='pypi'||host==='pypi.org')return 'pypi';
     if(src==='cli')return 'cli';
     if(src==='github'||host==='github.com')return 'github';
@@ -101,6 +104,7 @@
       once('page');once('view_'+page);once('from_'+channel);
     }
     const requires={
+      budget_result:'budget',batch_result:'batch_edit',replay_result:'replay_edit',cost_result:'cost_edit',
       fee_result:'fee_edit',fee_compare:'fee_result',capture_result:'capture_start',diagnosed:'diagnose',
       estimate:'edit',plan_details:'estimate',
       scan_result:'scan_start',scan_failed:'scan_start',scan_limited:'scan_start',
@@ -108,8 +112,8 @@
     };
     if(requires[step]&&!seen.has(requires[step]))return;
     once(step);
-    if(['fee_edit','capture_start','diagnose','budget','edit','scan_start'].includes(step))once('action');
-    if(['fee_result','capture_result','diagnosed','estimate','scan_result'].includes(step))once('useful');
+    if(['fee_edit','capture_start','diagnose','budget','edit','scan_start','batch_edit','replay_edit','cost_edit'].includes(step))once('action');
+    if(['fee_result','capture_result','diagnosed','estimate','scan_result','budget_result','batch_result','replay_result','cost_result'].includes(step))once('useful');
     if(step.startsWith('ad_')){
       once('outbound');
       if(seen.has('useful'))once('after_result');
@@ -152,13 +156,39 @@
     if(name==='diagnose'&&!['Unrecognized response','Check the input','Ready to diagnose',''].includes(
       document.getElementById('title').textContent.trim()))record('diagnosed');
   };
+  // Count the first sponsored Tracker destination per document. Never send a URL.
+  const product={'/solana-rpc':'rpc','/yellowstone-grpc':'grpc','/data-api':'data'};
+  const trackerLink=a=>a.hostname==='www.solanatracker.io'&&a.relList.contains('sponsored')&&
+    new URL(a.href).searchParams.has('ref')&&product[a.pathname];
+  let observer;
+  function watchOffers(){
+    if(!observer||seen.has('tracker_visible')||!enabled())return;
+    observer.disconnect();
+    for(const a of document.links)if(trackerLink(a))observer.observe(a);
+  }
+  if('IntersectionObserver' in window){
+    observer=new IntersectionObserver(entries=>{
+      if(document.visibilityState==='visible'&&entries.some(x=>x.target.isConnected&&x.isIntersecting&&x.intersectionRatio>=0.5)){
+        record('tracker_visible');
+        observer.disconnect();
+      }
+    },{threshold:0.5});
+    // The comparison table is rebuilt on every workload change.
+    const rows=document.getElementById('rpcRows');
+    if(rows)new MutationObserver(watchOffers).observe(rows,{childList:true});
+    document.addEventListener('visibilitychange',watchOffers);
+    window.addEventListener('pageshow',watchOffers);
+    button.addEventListener('click',watchOffers);
+    watchOffers();
+  }
   function click(e){
     if(!e.isTrusted||!enabled()||(e.type==='auxclick'&&e.button!==1))return;
-    const a=e.target.closest('a');
+    const a=e.target.closest?.('a');
     if(!a)return;
     if(a.origin===location.origin&&a.pathname!==location.pathname){
       const url=new URL(a.href);
       if(qa)url.searchParams.set('counts','qa');
+      if(!url.searchParams.has('src')&&!['compareAll','priceNext'].includes(a.id))url.searchParams.set('src','internal');
       let via='';
       if(a.id==='compareAll'&&seen.has('budget'))via='rpc';
       if(a.id==='priceNext'&&a.hash==='#compare-own'&&seen.has('capture_result'))via='capture';
@@ -174,21 +204,51 @@
     }
     const partner=partners[a.hostname];
     if(page==='fees'&&a.id==='auditFills')record('fee_compare');
-    if(a.relList.contains('sponsored')&&partner)record('ad_'+partner);
-    if(a.closest('#rpcRows,#legs,#streamHelp'))record('plan_details');
+    if(partner==='tracker'&&!a.relList.contains('sponsored'))record('tracker_direct');
+    if(a.relList.contains('sponsored')&&partner){
+      const kind=trackerLink(a);
+      if(kind&&!seen.has('ad_tracker')){
+        record('tracker_'+page);
+        record('tracker_src_'+channel);
+        record('tracker_product_'+kind);
+      }
+      if(kind){
+        const relevant=page==='home'?
+          (a.closest('#requests')?'batch_result':a.closest('#replay')?'replay_result':'estimate'):
+          page==='rpc'?'budget_result':page==='scan'?'scan_result':null;
+        if(relevant&&seen.has(relevant))record('tracker_after');
+      }
+      record('ad_'+partner);
+    }
+    if(a.closest('#rpcRows,#legs,#streamHelp,#fitNext'))record('plan_details');
     flush();
   }
   document.addEventListener('click',click,true);
   document.addEventListener('auxclick',click,true);
-  document.addEventListener('input', e=>{
+  // Inspect rendered validity only, after each calculator's own handler.
+  // A completed calculation need not be followed by blur or a change event.
+  const calculators=[
+    ['rpc','daily peak','budget','budget_result',()=>!document.getElementById('compareAll').hidden],
+    ['home','rpcStd rpcHist rpcHeavy rpcRps rpcMethod rpcStream methodPeak','edit','estimate',
+      ()=>document.querySelector('#rpcRows tr[data-comparable]')],
+    ['home','tokens every batch days','batch_edit','batch_result',()=>!document.getElementById('export').disabled],
+    ['home','outage speed','replay_edit','replay_result',()=>['outage','speed'].every(validField)],
+    ['home','spend usable','cost_edit','cost_result',()=>['spend','usable'].every(validField)]
+  ];
+  function validField(id){
+    const f=document.getElementById(id);
+    return f.value!==''&&f.validity.valid;
+  }
+  function calculation(e){
     if(!e.isTrusted||!enabled())return;
-    if(page==='rpc'&&['daily','peak'].includes(e.target.id))record('budget');
-    if(page==='home'&&['rpcStd','rpcHist','rpcHeavy','rpcRps','rpcMethod','rpcStream','methodPeak'].includes(e.target.id))record('edit');
-  });
-  document.getElementById('rpc-compare')?.addEventListener('change',e=>{
-    if(!e.isTrusted||!enabled()||!['rpcStd','rpcHist','rpcHeavy','rpcRps','rpcMethod','rpcStream','methodPeak'].includes(e.target.id))return;
-    if(document.querySelector('#rpcRows tr[data-comparable]'))record('estimate');
-  });
+    for(const [where,fields,start,result,valid] of calculators){
+      if(page!==where||!fields.split(' ').includes(e.target.id))continue;
+      record(start);
+      if(valid())record(result);
+    }
+  }
+  document.addEventListener('input',calculation);
+  document.addEventListener('change',calculation);
   window.addEventListener('pageshow',view);
   document.addEventListener('prerenderingchange',view,{once:true});
   view();

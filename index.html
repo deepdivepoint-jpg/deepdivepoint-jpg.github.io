@@ -22,13 +22,17 @@
 header{gap:10px}nav{gap:12px}nav a{font-size:.8rem}}
 [hidden]{display:none!important}.terms{background:#edf6fb;border-left:3px solid #21746a;padding:12px 16px;margin:14px 0;line-height:1.55;font-size:.92rem}.terms a{font-weight:700;text-decoration:underline}.terms:empty{display:none}#legs a{color:#105f57;background:white;border-radius:8px;padding:9px 12px;display:inline-block;margin:6px 7px 4px 0;font-size:.88rem;font-weight:700}#methodPeak:disabled{background:#f1f5f8}#splitBanner{flex-wrap:wrap}
 </style><link rel="canonical" href="https://deepdivepoint-jpg.github.io/"><meta property="og:type" content="article"><meta property="og:url" content="https://deepdivepoint-jpg.github.io/"><meta property="og:title" content="Solana RPC, Yellowstone gRPC &amp; API Cost Calculator"><meta property="og:description" content="Compare December 2026 Solana RPC and Yellowstone gRPC monthly bills across SwiftNodes, Solana Tracker, GetBlock, Helius and QuickNode offline."><meta name="twitter:card" content="summary"><style>main.guide{max-width:840px}.guide h1{font-size:clamp(2rem,5vw,3.45rem)}.guide h2{margin:28px 0 10px}.guide p,.guide li{margin:10px 0;line-height:1.68}.guide pre{background:#102943;color:#91f6e6;padding:18px;border-radius:12px;overflow:auto}.guide table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.guide th,.guide td{padding:10px;text-align:left;border-bottom:1px solid #dce3ef}.guide th{color:#1a5095}.guide article{margin-bottom:24px}.guide .result p{color:#d7ebff}.guide .result h2{margin:0}.guide .result{margin-bottom:14px}.reads li{margin:10px 0}.reads ul{padding-left:20px}.reads a{font-weight:600}.reads{margin:20px 0}.guide .box{min-width:0}a{overflow-wrap:anywhere}[hidden]{display:none!important}.terms{background:#edf6fb;border-left:3px solid #21746a;padding:12px 16px;margin:14px 0;line-height:1.55;font-size:.92rem}.terms a{font-weight:700;text-decoration:underline}.terms:empty{display:none}#legs a{color:#105f57;background:white;border-radius:8px;padding:9px 12px;display:inline-block;margin:6px 7px 4px 0;font-size:.88rem;font-weight:700}#methodPeak:disabled{background:#f1f5f8}#splitBanner{flex-wrap:wrap}
+#fitNext{border-left:4px solid #127661;background:#eaf9f4;padding:14px 16px;margin:16px 0;color:#113854;border-radius:8px}
+#fitNext b,#fitNext small{display:block}#fitNext small{color:#345466;margin:5px 0 10px;font-size:.94rem}
+#fitNext a,.result .cta{min-height:44px;display:inline-flex;align-items:center;white-space:normal}
+#fitNext[hidden]{display:none}.paths a:focus-visible{outline:3px solid #61e5ca}
 </style><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Solana RPC, Yellowstone gRPC & API Cost Calculator","url":"https://deepdivepoint-jpg.github.io/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Client-side Solana JSON-RPC, Yellowstone gRPC, raw shred stream, and token price batching cost calculator across five providers."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why $49 entry RPC plans diverge 3x–10x in production","acceptedAnswer":{"@type":"Answer","text":"Providers count Solana calls differently: QuickNode bills 30 API credits per standard Solana call (~2.66M calls on its $49 Build plan), Helius weights DAS, getProgramAccounts and wallet-history scans at 10 credits (with mainnet LaserStream gRPC starting on the $499 Business tier), Solana Tracker bills 1 credit per standard or historical getTransaction call and 2 credits per getBlock (with €200/mo standalone Yellowstone gRPC), GetBlock offers an uncapped 50-RPS Limitless node at $150/mo with separate raw shred pricing, and SwiftNodes prices flat RPS tiers ($49 for 70 RPS, $89 for 150 RPS, $149 for 300 RPS, $249 for 600 RPS) with unlimited request volume."}},{"@type":"Question","name":"How batching & disconnect recovery reduce monthly spend","acceptedAnswer":{"@type":"Answer","text":"For 100 tokens polled once a minute over 30 days, one call per token uses 4,320,000 requests whereas one batch per refresh uses 43,200. For Yellowstone gRPC streams, persist your last fully processed slot, reconnect with from_slot inside the 10,000-slot replay buffer, and deduplicate by transaction signature and instruction index."}}]}]}</script><script defer src="/usage-v1.js" referrerpolicy="no-referrer"></script></head><body>
 <header><div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#143861"/><path d="M7 11L20 19 33 11M7 19L20 27 33 19" fill="none" stroke="#80ecd7" stroke-width="3.4" stroke-linejoin="round"/><circle cx="20" cy="33" r="2" fill="white"/></svg>DeepDive Point</div><nav><a href="/solana-rpc-pricing/">Pricing guide</a><a href="#replay">Replay</a><a href="#requests">Price batching</a><a href="#mcp">CLI &amp; MCP</a></nav></header>
 <main><div class="intro"><div class="tag">Solana developer tools</div>
 <h1>Check your data before you upgrade</h1>
 <p>Diagnose a Solana RPC error, find missing trades or estimate your monthly bill. No sign-up or wallet needed.</p>
 <div class="paths">
-<a href="/solana-rpc-check/"><span>01 &nbsp; / &nbsp; RPC errors</span><b>Diagnose a reply →</b><small>Paste a redacted error or try 429, null or −32015.</small></a>
+<a href="/solana-rpc-check/#429"><span>01 &nbsp; / &nbsp; RPC errors</span><b>Diagnose a reply →</b><small>Try HTTP 429, then check your own reply.</small></a>
 <a href="/compare-crypto-data/"><span>02 &nbsp; / &nbsp; Data quality</span><b>Find trade gaps →</b><small>Compare two captures locally by unique event ID.</small></a>
 <a href="/solana-bundle-check/"><span>03 &nbsp; / &nbsp; Holders</span><b>Inspect a mint →</b><small>Check authority flags and sampled holder clusters.</small></a>
 <a href="#rpc-compare"><span>04 &nbsp; / &nbsp; Infrastructure</span><b>Estimate my bill ↓</b><small>Compare five providers for the same 30-day workload.</small></a>
@@ -37,7 +41,7 @@ header{gap:10px}nav{gap:12px}nav a{font-size:.8rem}}
 
 <section id="rpc-compare" class="box">
 <div class="line"><div><div class="tag">30-day estimates · Rates dated 24 Dec 2026</div><h2>Compare Solana RPC &amp; streaming costs</h2></div><div class="foot" style="margin:0"><button id="presetLight" type="button">10M REST · 45 RPS</button><button id="presetBot" type="button">21M Bot + gRPC</button><button id="presetHeavy" type="button">100M Indexer + gRPC</button><button id="presetShred" type="button">50M + Raw Shreds</button></div></div>
-<small id="basis">Example B · Choose a preset or replace the counts with your own. Provider-wide limits can exceed method-specific caps.</small>
+<small id="basis">Example B · Start with your monthly calls and peak RPS. Change any field to update the comparison. Provider-wide limits can exceed method-specific caps.</small>
 <div class="fields3">
 <label>Standard RPC calls / mo<input id="rpcStd" type="number" min="0" max="1000000000000" step="1" value="15000000"></label>
 <label>History getTransaction / mo<input id="rpcHist" type="number" min="0" max="1000000000000" step="1" value="5000000"></label>
@@ -51,6 +55,7 @@ header{gap:10px}nav{gap:12px}nav a{font-size:.8rem}}
 <div id="streamHelp" class="terms"></div>
 <p class="alert" id="rpcError" role="alert"></p>
 <div id="decision" role="status"></div><div id="splitBanner" class="split-banner" hidden><div><div class="tag" style="color:#86efd5">Two-provider option</div><strong id="splitHeadline"></strong><p id="splitDetail"></p><div id="legs"></div></div><a class="cta" href="/solana-rpc-pricing/" style="background:#97efdd;color:#092d35">How split-stack routing works</a></div>
+<div id="fitNext" hidden><b id="fitTitle"></b><small id="fitTerms"></small><a class="cta" id="fitLink" target="_blank" rel="sponsored noreferrer"></a></div>
 <div class="table-wrap"><table class="rpc-table" aria-label="Solana RPC provider monthly cost comparison"><thead><tr><th>Provider</th><th>Matched tier &amp; RPS cap</th><th>Billed monthly units</th><th>Est. monthly total</th><th>Plan details</th></tr></thead><tbody id="rpcRows"></tbody></table></div>
 <div class="line" style="margin-top:10px"><small>Ad disclosure · Links labeled <b>Ad · Partner</b> carry our referral code and may earn DeepDive Point a commission at no extra cost to you (direct non-affiliate links: <a href="https://www.solanatracker.io/solana-rpc" rel="noreferrer">Solana Tracker</a> · <a href="https://swiftnodes.io/solana-rpc" rel="noreferrer">SwiftNodes</a> · <a href="https://getblock.io/nodes/sol/" rel="noreferrer">GetBlock</a>). Other vendor links are direct editorial references.</small><button id="exportRpc" type="button">Download RPC comparison (.csv)</button></div>
 </section>
@@ -63,13 +68,13 @@ header{gap:10px}nav{gap:12px}nav a{font-size:.8rem}}
 <div class="line"><span>Individual requests</span><b id="one"></b></div><div class="meter"><div class="fill" style="width:100%"></div></div>
 <div class="line"><span>Batched requests</span><b id="many"></b></div><div class="meter"><div id="ratio" class="fill mint"></div></div>
 <div id="plan"></div><small id="explain"></small>
-<div class="foot"><a class="cta" href="https://www.solanatracker.io/data-api?ref=e4efzmwv" rel="sponsored noreferrer">Compare Data API plans</a></div>
-<small>Ad · We may earn a commission if you subscribe through this link.</small></article></section>
+<div class="foot"><a target="_blank" class="cta" href="https://www.solanatracker.io/data-api?ref=e4efzmwv" rel="sponsored noreferrer">Test a batch on Solana Tracker</a></div>
+<small>Choose “Get a free API key” to test a batch. The free plan requires verification. Any €1 verification charge is credited on upgrade. Ad · We may earn a commission on paid plans. Opens in a new tab.</small></article></section>
 <div class="note"><small>100% client-side calculations. No wallet or API key required.</small><button id="export" type="button">Download price estimate (.csv)</button></div>
 
 <section id="replay" class="box two"><div><h2>Can you replay the Yellowstone gRPC gap?</h2><p>Estimate the missed slots in a Yellowstone gRPC stream. Include detection and reconnect time in the outage.</p>
 <div class="fields"><label>Outage in seconds<input type="number" id="outage" value="180" min="0" max="86400"></label><label>Milliseconds per slot<input type="number" id="speed" value="400" min="1" max="10000"></label></div><small>Slot duration varies. Use observed slot numbers when available.</small></div>
-<div><div class="out" id="recovery" aria-live="polite"><b id="gap"></b><p id="message"></p><a href="/solana-rpc-check/#capacity" hidden id="recoverBudget" style="color:#98f8e4">Size a historical backfill →</a></div><div class="foot"><a class="cta" rel="sponsored noreferrer" href="https://www.solanatracker.io/yellowstone-grpc?ref=e4efzmwv">Review gRPC replay support</a></div><small>Ad · A paid subscription through this link may earn us a commission.</small></div></section>
+<div><div class="out" id="recovery" aria-live="polite"><b id="gap"></b><p id="message"></p><a href="/solana-rpc-check/#capacity" hidden id="recoverBudget" style="color:#98f8e4">Size a historical backfill →</a></div><div class="foot"><a target="_blank" class="cta" rel="sponsored noreferrer" href="https://www.solanatracker.io/yellowstone-grpc?ref=e4efzmwv">Check replay limits on Solana Tracker</a></div><small>One trial hour per account. The €1 verification charge is credited on upgrade. Opens in a new tab. Ad · A paid subscription through this link may earn us a commission.</small></div></section>
 
 <section id="compare" class="box two row"><div><h2>Comparing historical exchange data feeds?</h2>
 <p>Use one month of actual results to compare providers. Run the same workload on each feed, counting only responses that meet your freshness and coverage requirements.</p>
@@ -81,7 +86,7 @@ header{gap:10px}nav{gap:12px}nav a{font-size:.8rem}}
 <details id="multiVenue"><summary>Still need data from multiple exchanges?</summary>
 <p>Test one busy hour before subscribing. <a href="https://www.coinapi.io/products/market-data-api/pricing" rel="noreferrer">CoinAPI lists $25 in pay-as-you-go test credits</a>. Check data rights and credits per response.</p>
 <div class="foot"><a class="cta" rel="sponsored noreferrer" href="https://www.coinapi.io/?ref=b2df449e-188e-434f-9f4f-9c749f20cf4b">Explore CoinAPI market data</a></div>
-<small>Ad · We may earn a commission if you subscribe through this link. The calculator sends no requests to CoinAPI.</small></details></div></section>
+<small>Choose “Get a free API key” to test a batch. The free plan requires verification. Any €1 verification charge is credited on upgrade. Ad · We may earn a commission on paid plans. Opens in a new tab. The calculator sends no requests to CoinAPI.</small></details></div></section>
 
 <section id="mcp" class="box row"><div class="tag">AI agent &amp; terminal workflow · Zero dependencies</div><h2 style="margin:6px 0 10px">Run RPC cost checks &amp; error diagnostics inside Claude Code or Cursor</h2><p>Our Python 3.9+ stdlib MCP server exposes offline multi-provider RPC cost modeling, redacted <code>getTransaction</code> / <code>-32015</code> / <code>HTTP 429</code> diagnostics, gRPC replay window checks, and two-endpoint public slot probes directly to your AI coding assistant—with zero external packages or API keys.</p>
 <div class="two" style="margin-top:14px"><div><h3>Claude Code CLI (one command)</h3><pre class="cli">git clone https://github.com/deepdivepoint-jpg/solana-feed-check.git
@@ -221,6 +226,7 @@ function explainStream(stream){
 const fmtMoney=(cur,val)=>cur==='EUR'?'€'+val.toLocaleString('en-US',{minimumFractionDigits:val%1?2:0,maximumFractionDigits:2}):'$'+val.toLocaleString('en-US',{minimumFractionDigits:val%1?2:0,maximumFractionDigits:2});
 const valid=id=>$(id).value!==''&&$(id).checkValidity();
 function renderRpc(){
+ $('fitNext').hidden=true;
  const ok=['rpcStd','rpcHist','rpcHeavy','rpcRps'].every(valid);
  const std=Number($('rpcStd').value),hist=Number($('rpcHist').value),heavy=Number($('rpcHeavy').value),rps=Number($('rpcRps').value),stream=$('rpcStream').value;
  const total=std+hist+heavy;
@@ -245,6 +251,17 @@ function renderRpc(){
   !best?'No listed plan fits. Recheck the peak rate and stream type.':
   best.monthlyTotal===0?'A free tier may fit. Test the busiest minute and oldest required slot before paying.':
   'Lowest modeled single plan: '+best.provider+' · '+fmtMoney(best.currency,best.monthlyTotal)+'/month. Confirm method support and history on your own sample.';
+ // Offer a shortcut only for an edited workload and a supported lowest single plan.
+ if(ranked&&best?.provider==='Solana Tracker'&&$('basis').dataset?.custom==='yes'){
+  const grpc=stream==='yellowstone_grpc';
+  $('fitTitle').textContent='Solana Tracker · '+best.tier+' · '+fmtMoney(best.currency,best.monthlyTotal)+'/month';
+  $('fitTerms').textContent=(grpc?'Check replay depth and trial charges before signing up. ':
+   best.monthlyTotal===0?'Start free. Test a peak minute before upgrading. ':'Check your busiest method and oldest required slot before signing up. ')+
+   'Ad · We may earn a commission on a paid subscription. Opens in a new tab.';
+  $('fitLink').href=grpc?PARTNER_LINKS[best.provider].grpc:PARTNER_LINKS[best.provider].rpc;
+  $('fitLink').textContent=grpc?'Review gRPC access on Solana Tracker':'Check RPC plans on Solana Tracker';
+  $('fitNext').hidden=false;
+ }
  res.providers.forEach((p,idx)=>{
   const tr=document.createElement('tr');
   if(!res.unknown&&total>0&&p.supported)tr.setAttribute?.('data-comparable','');
@@ -271,6 +288,7 @@ function renderRpc(){
   const tdAct=document.createElement('td'),link=document.createElement('a');
   link.href=stream==='yellowstone_grpc'&&meta?meta.grpc:meta.rpc;
   link.rel=meta&&meta.affiliated?'sponsored noreferrer':'noreferrer';
+  if(meta?.affiliated&&stream!=='shred_stream')link.target='_blank';
   link.className='btn-sm '+(meta&&meta.affiliated?'btn-partner':'btn-direct');
   link.textContent=meta?meta.cta:'View plans';
   if(stream==='shred_stream'){link.href=p.provider==='GetBlock'?'https://getblock.io/shred-streams/':planPages[p.provider];link.rel='noreferrer';link.textContent='Check terms'}
@@ -290,6 +308,7 @@ function renderRpc(){
  return[['provider','supported','tier','billed_units','currency','monthly_total','usd_equiv','selected_method','standard','history','selected_calls','rps','stream','selected_peak','method_limit','estimate_status','checked_utc'],...res.providers.map(p=>[p.provider,p.supported,p.tier||p.reason,p.billedUnits,p.currency,p.monthlyTotal??'',p.usdEquiv??'',$('rpcMethod').value,std,hist,heavy,rps,stream,peak??'',p.methodLimit??'',!p.supported?'unpriced':res.unknown?'method peak missing':'estimate','2026-12-24'])];
 }
 function rpcPreset(std,hist,heavy,rps,stream){
+ if($('basis').dataset)$('basis').dataset.custom='';
  $('methodPeak').value=heavy?(std>=80000000?'10':'5'):'';
  $('rpcMethod').value='getBlock';$('basis').textContent='Example workload · Edit the counts and peak rate to match your logs.';$('rpcStd').value=std;$('rpcHist').value=hist;$('rpcHeavy').value=heavy;$('rpcRps').value=rps;$('rpcStream').value=stream;renderRpc()}
 $('presetLight').onclick=()=>rpcPreset(10000000,0,0,45,'none');
@@ -308,6 +327,8 @@ function calc(){
  $('one').textContent=num(single);$('many').textContent=num(total);$('ratio').style.width=(100*total/single)+'%';
  $('plan').textContent=plan?plan[1]+' · €'+num(plan[2])+' / month':'Ask for a custom quote';
  $('explain').textContent=(plan?num(plan[0]-total)+' requests left in this tier. ':'')+(plan?.[2]===0?'Free allows 3 calls per second. '+(per>3?'Spread calls across the refresh interval.':'Check peak traffic too.'):'Assumes continuous polling at this interval.');
+ const delay=Math.ceil(86400*d/Math.floor(2500/per));
+ if(total>2500&&Number.isFinite(delay)&&delay<=86400&&per<=3)$('explain').textContent+=' For the free monthly cap, refresh every '+num(delay)+' seconds or slower. Leave room for retries.';
  return [['tokens','refresh_seconds','days','batch_size','single_calls','batched_calls','monthly_eur'],[n,s,d,b,single,total,plan?.[2]??'quote']];
 }
 function replay(){const ok=['outage','speed'].every(valid),slots=ok?Math.ceil(1000*Number($('outage').value)/Number($('speed').value)):0;
@@ -336,6 +357,9 @@ $('exportRpc').onclick=()=>downloadCsv('solana-rpc-comparison.csv',renderRpc());
 renderRpc();calc();replay();unitCost();
 if(typeof location!=='undefined'){
  const fields=['rpcStd','rpcHist','rpcHeavy','rpcMethod','rpcRps','rpcStream','methodPeak'];
+ $('rpc-compare').addEventListener('input',e=>{
+  if(e.isTrusted&&fields.includes(e.target.id))$('basis').dataset.custom='yes';
+ },true);
  const remember=changes=>{
   try{history.replaceState({...history.state,...changes},'')}catch{/* History writes can be rate-limited. */}
  };
