@@ -65,6 +65,7 @@
     try{host=new URL(document.referrer).hostname}catch{}
     if(arrival||host===location.hostname)return 'internal';
     const src=new URLSearchParams(location.search).get('src');
+    if(src==='internal')return 'internal';
     if(src==='pypi'||host==='pypi.org')return 'pypi';
     if(src==='cli')return 'cli';
     if(src==='github'||host==='github.com')return 'github';
