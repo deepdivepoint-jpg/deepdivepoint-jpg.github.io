@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://script.google.com/macros/s/AKfycbwQw_AGnMeatdZJEK1ROKWRYV4xPDiawwBBDvDi9nw98osYwW3HrIGPTBW3dUKTNa7vHg/exec">
-<title>Hyperliquid Builder Codes &amp; Perp App Fee Audit (Dec 2026) · DeepDive Point</title>
-<meta name="description" content="30-day fill-level audit across 3.51M Hyperliquid fills: compare effective builder fee bps on Phantom, Rabby, Axiom, Pump.fun, Nansen, PvP.trade and Dexari.">
+<title>Hyperliquid Builder Fee Calculator &amp; 11-App Comparison · DeepDive Point</title>
+<meta name="description" content="Calculate monthly and annual Hyperliquid builder fees in USD. Compare effective rates on 3.51M fills across 11 apps, including Phantom, Rabby and Axiom.">
 <link rel="canonical" href="https://deepdivepoint-jpg.github.io/hyperliquid-builder-fees/">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://deepdivepoint-jpg.github.io/hyperliquid-builder-fees/">
-<meta property="og:title" content="Hyperliquid Builder Codes &amp; Perp App Fee Audit (3.51M Fills)">
+<meta property="og:title" content="Hyperliquid Builder Fee Calculator | Compare 11 Perp Apps">
 <meta property="og:description" content="Compare published vs actual effective builder fee bps across 11 Hyperliquid perp frontends and calculate your annual builder-fee drag offline.">
 <meta name="twitter:card" content="summary">
 <style>
@@ -32,22 +32,29 @@ small{font-size:.84rem;color:#52657d;display:block}details{padding:12px 0;border
 footer{border-top:1px solid #d2deea;padding:24px 0 44px;color:#4a5d76;font-size:.92rem}
 @media(max-width:800px){.calc{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.calc>*{min-width:0}.calc input,.calc select{font-size:16px;min-height:46px}
+.calc small{margin:0 0 12px}.dark strong{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.follow{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:#eaf2ff}
+.follow div{flex:1 1 360px}.follow h2{margin:0 0 4px}.follow .cta{min-height:46px}
+#rates{scroll-margin-top:12px}#hlVol:focus,#hlRate:focus{outline:3px solid #2563eb;outline-offset:2px}
+@media(max-width:600px){.intro{padding:18px 0}.intro p{font-size:1rem}.dark strong{font-size:1.42rem}.calc{gap:8px}.calc h2{font-size:1.2rem}}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Hyperliquid Builder Codes & Perp App Fee Audit: 30-Day Effective bps Compared","datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Organization","name":"DeepDive Point"},"mainEntityOfPage":"https://deepdivepoint-jpg.github.io/hyperliquid-builder-fees/","description":"30-day fill-by-fill audit of 3.51M trades across 11 Hyperliquid perp apps comparing effective builder fee bps, zero-fee fill shares, and mid-month fee changes."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the maximum Hyperliquid builder fee on perpetuals vs spot?","acceptedAnswer":{"@type":"Answer","text":"Hyperliquid caps builder fees at 0.10% (10 bps, encoded as f=100 in tenths of a basis point) on perpetual futures and 1.00% (100 bps, f=1000) on spot trades. A trader must explicitly sign ApproveBuilderFee from their main wallet, and can revoke approval at any time."}},{"@type":"Question","name":"How much do major wallet and trading terminals charge in Hyperliquid builder fees?","acceptedAnswer":{"@type":"Answer","text":"In our 30-day BTC/ETH/SOL fill audit (19 Nov – 18 Dec 2026), effective weighted builder fees averaged 4.68 bps on Phantom Perps ($1.03M collected on $2.21B volume), 3.98 bps on Rabby Perps ($410.4K on $1.03B), 3.24 bps on Axiom Perps (rising from 2.40 bps before Dec 8 to 5.08 bps after Dec 8), and 9.12 bps on Dexari."}},{"@type":"Question","name":"Why does Pump.fun Perps show nearly zero on-chain builder fees despite $1.63B volume?","acceptedAnswer":{"@type":"Answer","text":"99.999% of Pump.fun Perps fills carried a 0 USDC on-chain builder_fee tag ($8.46 across 435,239 BTC/ETH/SOL fills), indicating monetization occurs at the deposit/bridge or swap layer rather than through Hyperliquid's per-fill builder parameter."}}]}]}</script><script defer src="/usage-v1.js" referrerpolicy="no-referrer"></script></head><body>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Hyperliquid Builder Codes & Perp App Fee Audit: 30-Day Effective bps Compared","datePublished":"2026-12-22","dateModified":"2026-12-26","author":{"@type":"Organization","name":"DeepDive Point"},"mainEntityOfPage":"https://deepdivepoint-jpg.github.io/hyperliquid-builder-fees/","description":"30-day fill-by-fill audit of 3.51M trades across 11 Hyperliquid perp apps comparing effective builder fee bps, zero-fee fill shares, and mid-month fee changes."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the maximum Hyperliquid builder fee on perpetuals vs spot?","acceptedAnswer":{"@type":"Answer","text":"Hyperliquid caps builder fees at 0.10% (10 bps, encoded as f=100 in tenths of a basis point) on perpetual futures and 1.00% (100 bps, f=1000) on spot trades. A trader must explicitly sign ApproveBuilderFee from their main wallet, and can revoke approval at any time."}},{"@type":"Question","name":"How much do major wallet and trading terminals charge in Hyperliquid builder fees?","acceptedAnswer":{"@type":"Answer","text":"In our 30-day BTC/ETH/SOL fill audit (19 Nov – 18 Dec 2026), effective weighted builder fees averaged 4.68 bps on Phantom Perps ($1.03M collected on $2.21B volume), 3.98 bps on Rabby Perps ($410.4K on $1.03B), 3.24 bps on Axiom Perps (rising from 2.40 bps before Dec 8 to 5.08 bps after Dec 8), and 9.12 bps on Dexari."}},{"@type":"Question","name":"Why does Pump.fun Perps show nearly zero on-chain builder fees despite $1.63B volume?","acceptedAnswer":{"@type":"Answer","text":"99.999% of Pump.fun Perps fills carried a 0 USDC on-chain builder_fee tag ($8.46 across 435,239 BTC/ETH/SOL fills), indicating monetization occurs at the deposit/bridge or swap layer rather than through Hyperliquid's per-fill builder parameter."}}]}]}</script><script defer src="/usage-v1.js" referrerpolicy="no-referrer"></script></head><body>
 <header><a class="brand" href="/"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#143861"/><path d="M7 11L20 19 33 11M7 19L20 27 33 19" fill="none" stroke="#80ecd7" stroke-width="3.4" stroke-linejoin="round"/><circle cx="20" cy="33" r="2" fill="white"/></svg>DeepDive Point</a>
 <nav><a href="/">Solana RPC Hub</a><a href="/solana-bundle-check/">Token Forensics</a><a href="/solana-rpc-pricing/">RPC Benchmarks</a><a href="/compare-crypto-data/">Trade API Audit</a></nav></header>
 
 <main>
 <div class="intro"><div class="tag">On-chain fill reconciliation · 19 Nov – 18 Dec 2026 UTC</div>
-<h1>Hyperliquid builder codes &amp; perp app fee audit</h1>
-<p>Third-party wallets and trading terminals add up to 10 bps per perp fill via Hyperliquid's <code>ApproveBuilderFee</code> parameter—on top of exchange base fees. We reconciled 3,517,112 public builder fill rows across 11 apps on BTC, ETH and SOL perpetuals to measure what traders actually paid.</p></div>
+<h1>Hyperliquid builder fee calculator</h1>
+<p>Enter your monthly trading volume and choose an app. See the extra cost of its builder code, then <a href="#rates">compare 11 apps</a> across 3,517,112 BTC, ETH and SOL perp fills.</p></div>
 
 <section class="box calc" id="drag-calc">
 <div>
-<div class="tag">Offline fee-drag calculator</div>
-<h2 style="margin:6px 0 10px">How much does a builder code add to your fills?</h2>
-<label>Monthly perp notional volume (USD, open + close combined)<input id="hlVol" type="number" min="0" max="10000000000" step="10000" value="500000"></label>
-<label>Observed app effective builder rate<select id="hlRate">
+<div class="tag" id="hlBasis">Example · Change either input</div>
+<h2 style="margin:6px 0 10px">What does your app charge?</h2>
+<label>Monthly perp notional volume (USD, open + close combined)<input id="hlVol" type="number" min="0" max="10000000000" step="any" inputmode="decimal" value="500000" aria-describedby="hlHint"></label>
+<small id="hlHint">Count both sides once. Opening $10,000 and closing $10,000 adds $20,000 of volume.</small>
+<label>Builder fee rate (historical or reference)<select id="hlRate">
 <option value="0">Direct Hyperliquid UI (0.00 bps builder fee)</option>
 <option value="1.5">1.50 bps reference (low-fee terminal tier)</option>
 <option value="3.24">Axiom Perps 30-day avg (3.24 bps)</option>
@@ -63,11 +70,15 @@ footer{border-top:1px solid #d2deea;padding:24px 0 44px;color:#4a5d76;font-size:
 <div class="tag" style="color:#86efd5">Estimated builder-fee surcharge</div>
 <strong id="hlMonthly">$234.00 / month</strong>
 <p id="hlAnnual">$2,808.00 / year added on top of venue fees</p>
-<small id="hlNote" style="margin-top:10px">At $500,000 monthly notional, a 4.68 bps builder fee equals 52% of a Tier-0 4.5 bps venue taker fee on every fill.</small>
+<small id="hlNote" style="margin-top:10px">At 4.68 bps, each $10,000 fill costs an extra $4.68.</small>
 </div>
 </section>
 
-<article class="box">
+<section class="follow box" aria-label="Check your estimate">
+<div><h2>Do your fills match?</h2><p>Check for missing trade IDs before comparing your own costs. Your files stay in the browser.</p></div>
+<a class="cta" id="auditFills" href="/compare-crypto-data/">Compare two exports →</a>
+</section>
+<article class="box" id="rates">
 <h2>1. 30-day effective builder fee benchmark (BTC · ETH · SOL perps)</h2>
 <p>Each builder address comes from DefiLlama's public dimension-adapter mapping and Hyperliquid's <code>builder_fills</code> archive (19 Nov – 18 Dec 2026 UTC). Totals reflect BTC, ETH, and SOL perpetual fills only and exclude off-chain bridge or swap fees:</p>
 <div class="table-wrap"><table>
@@ -92,7 +103,7 @@ footer{border-top:1px solid #d2deea;padding:24px 0 44px;color:#4a5d76;font-size:
 <p style="margin-top:10px"><b>Small user cohorts generate meaningful B2B revenue:</b> PvP.trade ($5,268 across median 8 daily accounts) and Bullpen ($3,655 across median 7 daily accounts) demonstrate how concentrated perp order flow monetizes per fill, while Phantom Perps collected $1.03M across a median 2,955 daily accounts.</p>
 <p style="margin-top:10px"><b>Auditing cross-exchange historical fills?</b> Benchmark normalized historical trade feeds before committing annual data budgets:</p>
 <div class="foot" style="margin-top:14px">
-<a class="cta" rel="sponsored noreferrer" href="https://www.coinapi.io/?ref=b2df449e-188e-434f-9f4f-9c749f20cf4b">Compare Historical Perp &amp; Spot Data on CoinAPI</a>
+<a class="cta" rel="sponsored noreferrer" href="https://www.coinapi.io/?ref=b2df449e-188e-434f-9f4f-9c749f20cf4b">Check CoinAPI market data coverage</a>
 <a class="cta" href="/" style="background:#edf3ff;color:#15469e">Compare Solana RPC &amp; gRPC Streaming Costs</a>
 </div>
 <small style="margin-top:6px">Ad · The CoinAPI button includes our referral code and may earn DeepDive Point a commission on paid plans (direct: <a href="https://www.coinapi.io/" rel="noreferrer">coinapi.io</a>).</small>
@@ -114,15 +125,30 @@ footer{border-top:1px solid #d2deea;padding:24px 0 44px;color:#4a5d76;font-size:
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-function calcDrag(){
- const vol=Math.max(0,Number($('hlVol').value)||0);
+function calcDrag(event){
+ const input=$('hlVol'),vol=Number(input.value);
+ const edited=event?.isTrusted===true;
+ if(edited){
+  $('hlBasis').textContent='Your estimate · Historical rates';
+  globalThis.ddpCount?.('fee_edit');
+ }
+ const invalid=input.value.trim()===''||!Number.isFinite(vol)||vol<0||vol>10000000000;
+ input.setAttribute?.('aria-invalid',String(invalid));
+ if(invalid){
+  $('hlMonthly').textContent='Check your volume';
+  $('hlAnnual').textContent='Enter a value between $0 and $10 billion.';
+  $('hlNote').textContent='';
+  return;
+ }
  const bps=Math.max(0,Number($('hlRate').value)||0);
  const mo=vol*(bps/10000);
  const yr=mo*12;
  $('hlMonthly').textContent='$'+mo.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' / month';
  $('hlAnnual').textContent='$'+yr.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' / year added on top of venue fees';
- $('hlNote').textContent=bps===0?'Direct exchange execution adds $0 in third-party builder fees.':'At $'+vol.toLocaleString('en-US')+' monthly notional, '+bps.toFixed(2)+' bps costs $'+(10000*(bps/10000)).toFixed(2)+' per $10,000 fill. Check your active ApproveBuilderFee cap before trading high frequency.';
+ if(edited&&vol>0)globalThis.ddpCount?.('fee_result');
+ $('hlNote').textContent=bps===0?'Direct exchange execution adds $0 in third-party builder fees.':'At $'+vol.toLocaleString('en-US')+' monthly notional, '+bps.toFixed(2)+' bps costs $'+(10000*(bps/10000)).toFixed(2)+' per $10,000 fill. Historical rates may differ from your actual fills.';
 }
 $('hlVol').oninput=$('hlRate').onchange=calcDrag;
 calcDrag();
+if(typeof window!=='undefined')window.addEventListener('pageshow',()=>calcDrag());
 </script></body></html>

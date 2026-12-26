@@ -12,6 +12,7 @@
   if (!page) return;
   const events = new Set([
     'view_home','view_rpc','view_scan','view_capture','view_pricing','view_replay','view_fees','view_poll',
+    'from_pypi','from_cli','fee_edit','fee_result','fee_compare','rpc_example','github_action','github_useful','github_after_result','pypi_action','pypi_useful','pypi_after_result','cli_action','cli_useful','cli_after_result','search_action','search_useful','search_after_result',
     'from_github','from_search','from_other','from_internal','from_unknown',
     'page','action','useful','after_result','outbound',
     'capture_start','capture_result','capture_cost','diagnose','diagnosed','budget','handoff','restored',
@@ -63,13 +64,16 @@
     let host='';
     try{host=new URL(document.referrer).hostname}catch{}
     if(arrival||host===location.hostname)return 'internal';
-    if(new URLSearchParams(location.search).get('src')==='github'||host==='github.com')return 'github';
+    const src=new URLSearchParams(location.search).get('src');
+    if(src==='pypi'||host==='pypi.org')return 'pypi';
+    if(src==='cli')return 'cli';
+    if(src==='github'||host==='github.com')return 'github';
     if(/(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com)$/.test(host))return 'search';
     return host?'other':'unknown';
   }
   // Page-local milestones, cleared by navigation. A single POST batches related steps.
   const seen=new Set(),pending=new Set();
-  let timer;
+  let timer,channel;
   function flush(){
     clearTimeout(timer);
     if(!pending.size)return;
@@ -86,23 +90,25 @@
     if(!events.has(name)||seen.has(name))return;
     seen.add(name);pending.add(name);
     if(pending.size===1)timer=setTimeout(flush,50);
+    if(['action','useful','after_result'].includes(name))once(channel+'_'+name);
     if(pending.size>=12)flush();
   }
   function record(step){
     if(!enabled()||document.prerendering||!events.has(step))return;
     if(!seen.has('page')){
-      once('page');once('view_'+page);once('from_'+source());
+      channel=source();
+      once('page');once('view_'+page);once('from_'+channel);
     }
     const requires={
-      capture_result:'capture_start',diagnosed:'diagnose',
+      fee_result:'fee_edit',fee_compare:'fee_result',capture_result:'capture_start',diagnosed:'diagnose',
       estimate:'edit',plan_details:'estimate',
       scan_result:'scan_start',scan_failed:'scan_start',scan_limited:'scan_start',
       scan_retry:'scan_start',retry_result:'scan_retry'
     };
     if(requires[step]&&!seen.has(requires[step]))return;
     once(step);
-    if(['capture_start','diagnose','budget','edit','scan_start'].includes(step))once('action');
-    if(['capture_result','diagnosed','estimate','scan_result'].includes(step))once('useful');
+    if(['fee_edit','capture_start','diagnose','budget','edit','scan_start'].includes(step))once('action');
+    if(['fee_result','capture_result','diagnosed','estimate','scan_result'].includes(step))once('useful');
     if(step.startsWith('ad_')){
       once('outbound');
       if(seen.has('useful'))once('after_result');
@@ -136,7 +142,7 @@
   window.addEventListener('pagehide',flush);
   window.addEventListener('storage',e=>{if(e.key===key){stopped=e.newValue==='1';display()}});
   const signals={
-    capture:['capture_start','capture_result'],rpc:['diagnose'],
+    capture:['capture_start','capture_result'],rpc:['diagnose','rpc_example'],fees:['fee_edit','fee_result'],
     scan:['scan_start','scan_retry','scan_limited','scan_failed','scan_result','retry_result']
   };
   window.ddpCount=name=>{
@@ -166,6 +172,7 @@
       }
     }
     const partner=partners[a.hostname];
+    if(page==='fees'&&a.id==='auditFills')record('fee_compare');
     if(a.relList.contains('sponsored')&&partner)record('ad_'+partner);
     if(a.closest('#rpcRows,#legs,#streamHelp'))record('plan_details');
     flush();
